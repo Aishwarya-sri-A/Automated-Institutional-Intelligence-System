@@ -1,0 +1,283 @@
+{% extends 'aiis_core/base.html' %}
+
+{% block content %}
+<div class="header">
+    <div class="page-title">
+        <p class="breadcrumbs">Institution</p>
+        <h1>Institution</h1>
+        <p>{{ stats.total }} colleges tracked</p>
+    </div>
+    <div class="header-actions" style="display:flex; gap:1rem; align-items:center;">
+    </div>
+</div>
+
+
+<div class="data-table-container">
+    <div class="table-controls">
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Search by name, district, URL...">
+        </div>
+        <div class="filter-groups" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+            <!-- Type Custom Select -->
+            <div class="filter-group-custom" id="type-filter-group"
+                style="position: relative; font-family: var(--font-sans);">
+                <div class="filter-wrapper"
+                    style="display: flex; align-items: center; background: #fff; border: 1.5px solid var(--primary-green-light); padding: 0.5rem 1.25rem; border-radius: 50px; box-shadow: var(--shadow-sm); cursor: pointer; min-width: 180px;">
+                    <i class="fa-solid fa-filter"
+                        style="font-size: 0.8rem; color: var(--accent-gold); margin-right: 0.75rem;"></i>
+                    <div style="flex: 1;">
+                        <span
+                            style="font-size: 0.65rem; font-weight: 800; color: #888; text-transform: uppercase; display: block; letter-spacing: 0.5px; line-height: 1;">Type</span>
+                        <span class="selected-text"
+                            style="font-size: 0.9rem; font-weight: 600; color: var(--primary-green);">All Types</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"
+                        style="font-size: 0.7rem; color: #888; transition: transform 0.3s;"></i>
+                </div>
+                <ul class="custom-options"
+                    style="display: none; position: absolute; top: calc(100% + 8px); left: 0; width: 100%; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-md); z-index: 100; list-style: none; padding: 0.5rem; animation: slideDown 0.3s ease;">
+                    <li data-value="all"
+                        style="padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.2s;">
+                        All Types</li>
+                    <li data-value="Engineering"
+                        style="padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.2s;">
+                        Engineering</li>
+                    <li data-value="Arts_and_Science"
+                        style="padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.2s;">
+                        Arts & Science</li>
+                </ul>
+                <input type="hidden" name="category" id="type-filter" value="all">
+            </div>
+
+            <!-- Priority Custom Select -->
+            <div class="filter-group-custom" id="priority-filter-group"
+                style="position: relative; font-family: var(--font-sans);">
+                <div class="filter-wrapper"
+                    style="display: flex; align-items: center; background: #fff; border: 1.5px solid var(--primary-green-light); padding: 0.5rem 1.25rem; border-radius: 50px; box-shadow: var(--shadow-sm); cursor: pointer; min-width: 180px;">
+                    <i class="fa-solid fa-flag"
+                        style="font-size: 0.8rem; color: var(--accent-gold); margin-right: 0.75rem;"></i>
+                    <div style="flex: 1;">
+                        <span
+                            style="font-size: 0.65rem; font-weight: 800; color: #888; text-transform: uppercase; display: block; letter-spacing: 0.5px; line-height: 1;">Priority</span>
+                        <span class="selected-text"
+                            style="font-size: 0.9rem; font-weight: 600; color: var(--primary-green);">All
+                            Priorities</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"
+                        style="font-size: 0.7rem; color: #888; transition: transform 0.3s;"></i>
+                </div>
+                <ul class="custom-options"
+                    style="display: none; position: absolute; top: calc(100% + 8px); left: 0; width: 100%; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-md); z-index: 100; list-style: none; padding: 0.5rem; animation: slideDown 0.3s ease;">
+                    <li data-value="all"
+                        style="padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.2s;">
+                        All Priorities</li>
+                    <li data-value="High"
+                        style="padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.2s;">
+                        High Priority</li>
+                    <li data-value="Low"
+                        style="padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: 0.2s;">
+                        Low Priority</li>
+                </ul>
+                <input type="hidden" name="priority" id="priority-filter" value="all">
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .institution-grid { perspective: 1000px; }
+        .inst-card { transition: all 0.3s ease; }
+        .inst-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .theme-engineering { border-top: 4px solid var(--accent-gold) !important; }
+        .theme-arts { border-top: 4px solid var(--primary-green) !important; }
+
+        /* Category badge */
+        .cat-badge { font-size:0.62rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; padding:0.3rem 0.8rem; border-radius:50px; }
+        .cat-badge.eng  { background:#fff8e1; color:#b8860b; }
+        .cat-badge.arts { background:#e8f5e9; color:#2e7d32; }
+
+        /* Score colour */
+        .score-high { color:#16a34a; }
+        .score-med  { color:#d97706; }
+        .score-low  { color:#dc2626; }
+
+        /* Priority badge */
+        .prio-badge { font-size:0.65rem; font-weight:800; padding:0.3rem 0.85rem; border-radius:50px; text-transform:uppercase; letter-spacing:0.5px; }
+        .prio-badge.high { background:#dcfce7; color:#15803d; }
+        .prio-badge.med  { background:#fef9c3; color:#b45309; }
+        .prio-badge.low  { background:#fee2e2; color:#b91c1c; }
+
+        /* Maturity badge */
+        .mat-badge { font-size:0.65rem; font-weight:800; padding:0.3rem 0.85rem; border-radius:50px; text-transform:uppercase; letter-spacing:0.5px; }
+        .mat-badge.high { background:#dbeafe; color:#1d4ed8; }
+        .mat-badge.med  { background:#ede9fe; color:#6d28d9; }
+        .mat-badge.low  { background:#f3f4f6; color:#6b7280; }
+    </style>
+
+    <div class="institution-grid" id="institution-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; padding: 2.5rem; background: var(--secondary-beige); border-radius: 40px;">
+        {% for item in institutions %}
+        <div class="inst-card {% if item.category == 'Engineering' %}theme-engineering{% else %}theme-arts{% endif %}"
+             data-category="{{ item.category|default:'' }}" data-priority="{{ item.priority|default:'' }}"
+             style="background: #fff; border-radius: 24px; padding: 1.5rem; position: relative; display: flex; flex-direction: column; min-height: 240px; border: 1px solid rgba(0,0,0,0.03);">
+
+            <!-- Top Row: Category tag + Score badge -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <div class="cat-badge {% if item.category == 'Engineering' %}eng{% else %}arts{% endif %}">
+                    <i class="fa-solid {% if item.category == 'Engineering' %}fa-compass-drafting{% else %}fa-scroll{% endif %}"></i>
+                    {{ item.category|default:"Unclassified" }}
+                </div>
+                {% if item.score is not None %}
+                <div style="font-size:0.75rem; font-weight:900;" class="{% if item.score >= 71 %}score-high{% elif item.score >= 41 %}score-med{% else %}score-low{% endif %}">
+                    {{ item.score }}<span style="font-size:0.6rem; font-weight:600;">/100</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- College Name -->
+            <h3 style="font-family: var(--font-serif); font-size: 1.15rem; font-weight: 800; color: var(--primary-green); line-height: 1.3; margin-bottom: 0.75rem;">
+                {{ item.college_name }}
+            </h3>
+
+            <!-- District -->
+            {% if item.district %}
+            <div style="font-size:0.75rem; color:#888; margin-bottom:0.75rem;">
+                <i class="fa-solid fa-location-dot" style="color:var(--accent-gold);"></i> {{ item.district }}
+            </div>
+            {% endif %}
+
+            <!-- Priority + Maturity Badges -->
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+                {% if item.priority %}
+                <span class="prio-badge {% if item.priority == 'High' %}high{% elif item.priority == 'Medium' %}med{% else %}low{% endif %}">
+                    <i class="fa-solid fa-flag"></i> {{ item.priority }} Priority
+                </span>
+                {% endif %}
+                {% if item.maturity %}
+                <span class="mat-badge {% if item.maturity == 'High' %}high{% elif item.maturity == 'Medium' %}med{% else %}low{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i> {{ item.maturity }} Maturity
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- URL strip -->
+            <div style="font-size: 0.75rem; color: #666; background: var(--secondary-beige); padding: 0.6rem 0.9rem; border-radius: 10px; display: flex; align-items: center; gap: 0.5rem; margin-bottom:1.25rem;">
+                <i class="fa-solid fa-link" style="color: var(--accent-gold);"></i>
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ item.college_url }}</span>
+            </div>
+
+            <div class="card-footer" style="display: flex; gap: 0.75rem; align-items: center; margin-top:auto;">
+                <a href="{% url 'institution_detail' item.institution_id %}" class="btn-primary"
+                   style="flex: 1; padding: 0.75rem; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 800; background: var(--primary-green); color: #fff; text-decoration: none;">
+                    <i class="fa-solid fa-circle-info"></i> VIEW DETAILS
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 6rem 2rem; background: #fff; border-radius: var(--radius-lg);">
+            <i class="fa-solid fa-magnifying-glass-chart" style="font-size: 3.5rem; color: var(--accent-gold); margin-bottom: 1.5rem; opacity: 0.5;"></i>
+            <h3 style="font-family: var(--font-serif); font-size: 1.8rem; margin-bottom: 0.5rem;">No Intelligence Records</h3>
+            <p style="color: var(--text-muted); max-width: 400px; margin: 0 auto;">Press <strong>"Scrape Review Colleges"</strong> to populate 4 colleges automatically, or add them manually.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Unified filtering logic for Card Grid
+    const searchInput = document.querySelector('.search-bar input');
+
+    let currentFilters = {
+        search: '',
+        category: 'all',
+        priority: 'all'
+    };
+
+    function applyAllFilters() {
+        const cards = document.querySelectorAll('.inst-card');
+        cards.forEach(card => {
+            const textMatch = !currentFilters.search || card.innerText.toLowerCase().includes(currentFilters.search);
+            const categoryMatch = currentFilters.category === 'all' || card.dataset.category === currentFilters.category;
+            const priorityMatch = currentFilters.priority === 'all' || card.dataset.priority === currentFilters.priority;
+
+            if (textMatch && categoryMatch && priorityMatch) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Search input handler
+    searchInput.addEventListener('input', function (e) {
+        currentFilters.search = e.target.value.toLowerCase();
+        applyAllFilters();
+    });
+
+    // Global click listener to close dropdowns
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.filter-group-custom').forEach(group => {
+            const wrapper = group.querySelector('.filter-wrapper');
+            const options = group.querySelector('.custom-options');
+            const chevron = group.querySelector('.fa-chevron-down');
+
+            if (group.contains(e.target)) {
+                if (wrapper.contains(e.target)) {
+                    const isOpening = options.style.display === 'none';
+                    document.querySelectorAll('.custom-options').forEach(opt => opt.style.display = 'none');
+                    document.querySelectorAll('.fa-chevron-down').forEach(ch => ch.style.transform = 'rotate(0deg)');
+
+                    if (isOpening) {
+                        options.style.display = 'block';
+                        chevron.style.transform = 'rotate(180deg)';
+                    }
+                } else if (e.target.tagName === 'LI') {
+                    const value = e.target.dataset.value;
+                    const text = e.target.innerText;
+                    const hiddenInput = group.querySelector('input[type="hidden"]');
+                    const selectedLabel = group.querySelector('.selected-text');
+
+                    hiddenInput.value = value;
+                    selectedLabel.innerText = text;
+
+                    if (hiddenInput.id === 'type-filter') currentFilters.category = value;
+                    if (hiddenInput.id === 'priority-filter') currentFilters.priority = value;
+
+                    applyAllFilters();
+
+                    group.querySelectorAll('li').forEach(li => li.style.background = 'transparent');
+                    e.target.style.background = 'var(--secondary-beige)';
+
+                    options.style.display = 'none';
+                    chevron.style.transform = 'rotate(0deg)';
+                }
+            } else {
+                options.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        });
+    });
+
+    // Hover styles for custom options
+    document.querySelectorAll('.custom-options li').forEach(li => {
+        li.addEventListener('mouseenter', function () {
+            this.style.background = 'var(--secondary-beige)';
+            this.style.color = 'var(--primary-green)';
+        });
+        li.addEventListener('mouseleave', function () {
+            const group = this.closest('.filter-group-custom');
+            const hiddenValue = group.querySelector('input[type="hidden"]').value;
+            if (this.dataset.value !== hiddenValue) {
+                this.style.background = 'transparent';
+            }
+        });
+    });
+
+    async function triggerDelete(e, url) {
+        e.preventDefault();
+        const confirmed = await aiis_confirm("Are you sure you want to archive this intelligence data?", "Archive Confirmation", "fa-box-archive");
+        if(confirmed) { window.location.href = url; }
+    }
+</script>
+{% endblock %}

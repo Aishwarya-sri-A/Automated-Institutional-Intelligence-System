@@ -1,0 +1,152 @@
+{% extends 'aiis_core/base.html' %}
+
+{% block content %}
+<div class="header">
+    {% if messages %}
+    <div style="margin-bottom: 2rem; max-width: 600px; margin: 0 auto 2rem auto;">
+        {% for message in messages %}
+        <div style="background: rgba(39, 174, 96, 0.1); border: 1px solid #27ae60; color: #27ae60; padding: 1rem 1.5rem; border-radius: 12px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 0.8rem;">
+            <i class="fa-solid fa-circle-check"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="page-title">
+        <p class="breadcrumbs">System › Settings</p>
+        <h1>Account Settings</h1>
+        <p>Update your credentials and profile information</p>
+    </div>
+</div>
+
+<div
+    style="max-width: 600px; margin: 0 auto; background-color: var(--white); padding: 3rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+    <!-- System notifications removed for clean workspace -->
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label style="color: var(--primary-green); font-weight: 700;">Username (Read-only)</label>
+            <div class="input-wrapper" style="background-color: #f9f9f9; cursor: not-allowed;">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" value="{{ user.username }}" readonly style="cursor: not-allowed; opacity: 0.7;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="color: var(--primary-green); font-weight: 700;">Role</label>
+            <div class="input-wrapper" style="background-color: #f9f9f9; cursor: not-allowed;">
+                <i class="fa-solid fa-shield-halved"></i>
+                <input type="text" value="{{ user.userprofile.get_role_display|default:'Admin' }}" readonly
+                    style="cursor: not-allowed; opacity: 0.7;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="color: var(--primary-green); font-weight: 700;">Current Password Visibility</label>
+            <div
+                style="margin-top: 1rem; padding: 1rem; background-color: var(--secondary-beige); border-radius: 8px; font-family: monospace; display: flex; justify-content: space-between; align-items: center;">
+                <span id="plain-pw">••••••••</span>
+                <button type="button" onclick="togglePlain()"
+                    style="background: none; border: none; cursor: pointer; color: var(--primary-green);">
+                    <i id="plain-eye" class="fa-solid fa-eye-slash"></i>
+                </button>
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid #eee; margin: 3rem 0; position: relative;">
+            <span
+                style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: white; padding: 0 1rem; font-size: 0.8rem; color: #999; text-transform: uppercase;">
+                Hybrid Intelligence
+            </span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label style="color: var(--primary-green); font-weight: 700; display: block; margin-bottom: 0.8rem;">Scoring Engine Mode</label>
+            <div style="display: flex; gap: 1rem;">
+                <label style="flex: 1; cursor: pointer;">
+                    <input type="radio" name="scoring_mode" value="rule_base" {% if user.userprofile.scoring_mode == 'rule_base' %}checked{% endif %} style="display: none;">
+                    <div class="mode-card" style="padding: 1.2rem; border: 2px solid #eee; border-radius: 12px; text-align: center; transition: all 0.3s ease;">
+                        <i class="fa-solid fa-list-check" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #999;"></i>
+                        <p style="margin: 0; font-weight: 600; font-size: 0.9rem; color: var(--primary-green);">Rule-Based</p>
+                        <small style="color: #999; font-size: 0.7rem;">Fixed Thresholds</small>
+                    </div>
+                </label>
+                <label style="flex: 1; cursor: pointer;">
+                    <input type="radio" name="scoring_mode" value="ml_model" {% if user.userprofile.scoring_mode == 'ml_model' %}checked{% endif %} style="display: none;">
+                    <div class="mode-card" style="padding: 1.2rem; border: 2px solid #eee; border-radius: 12px; text-align: center; transition: all 0.3s ease;">
+                        <i class="fa-solid fa-brain" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #999;"></i>
+                        <p style="margin: 0; font-weight: 600; font-size: 0.9rem; color: var(--primary-green);">ML-Model</p>
+                        <small style="color: #999; font-size: 0.7rem;">Predictive RF</small>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <style>
+            .mode-card:hover { border-color: var(--primary-green); }
+            input[type="radio"]:checked + .mode-card {
+                border-color: var(--accent-gold) !important;
+                background-color: rgba(212, 175, 55, 0.05);
+            }
+            input[type="radio"]:checked + .mode-card i {
+                color: var(--accent-gold) !important;
+            }
+        </style>
+
+        <div style="border-top: 1px solid #eee; margin: 3rem 0; position: relative;">
+            <span
+                style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: white; padding: 0 1rem; font-size: 0.8rem; color: #999; text-transform: uppercase;">Update
+                Security</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label style="color: var(--primary-green); font-weight: 700; display: block; margin-bottom: 0.8rem;">Set New Password</label>
+            <div style="position: relative; background-color: var(--secondary-beige); border-radius: 8px; height: 55px; border: 1px solid transparent; transition: border-color 0.3s ease; display: flex; align-items: center;">
+                <i class="fa-solid fa-lock" style="position: absolute; left: 1.2rem; color: var(--text-muted); opacity: 0.5; pointer-events: none;"></i>
+                <input type="password" name="password" id="new-password" placeholder="Enter new password" required
+                    style="width: 100%; height: 100%; padding: 0 3.5rem; background: transparent; border: none; outline: none; font-family: inherit; font-size: 1rem; color: var(--primary-green);">
+                <button type="button" onclick="toggleNew()"
+                    style="position: absolute; right: 0.8rem; top: 0; bottom: 0; width: 44px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;">
+                    <i id="new-eye" class="fa-solid fa-eye-slash"></i>
+                </button>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem;">
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 1rem;">
+                <i class="fa-solid fa-user-check"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function togglePlain() {
+        const span = document.getElementById('plain-pw');
+        const icon = document.getElementById('plain-eye');
+        const realPw = '{{ user.userprofile.plain_password|default:"Account created via CLI (Unavailable)" }}';
+
+        if (span.innerText === '••••••••') {
+            span.innerText = realPw;
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        } else {
+            span.innerText = '••••••••';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        }
+    }
+
+    function toggleNew() {
+        const input = document.getElementById('new-password');
+        const icon = document.getElementById('new-eye');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        }
+    }
+</script>
+{% endblock %}

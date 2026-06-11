@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AIIS — Project Documentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --green:        #1a4d3a;
+      --green-light:  #2d6a4f;
+      --gold:         #b8860b;
+      --gold-light:   #f5c842;
+      --beige:        #f9f6f0;
+      --white:        #ffffff;
+      --border:       #e0ddd6;
+      --text:         #1c1c1e;
+      --muted:        #6b7280;
+      --radius:       10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--beige);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+
+    /* ── COVER PAGE ── */
+    .cover {
+      min-height: 100vh;
+      background: linear-gradient(145deg, var(--green) 0%, #0f2d22 60%, #0a1f17 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      page-break-after: always;
+    }
+    .cover-badge {
+      background: rgba(245,200,66,0.15);
+      border: 1px solid rgba(245,200,66,0.4);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 0.5rem 1.5rem;
+      border-radius: 50px;
+      margin-bottom: 2rem;
+    }
+    .cover h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .cover h1 span { color: var(--gold-light); }
+    .cover-subtitle {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.65);
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+    .cover-divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin: 0 auto 2.5rem;
+    }
+    .cover-meta {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cover-meta-item { text-align: center; }
+    .cover-meta-item .label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .cover-meta-item .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+    }
+    .cover-modules {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 3rem;
+      max-width: 700px;
+    }
+    .cover-mod {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.75);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 50px;
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page { max-width: 900px; margin: 0 auto; padding: 3rem 2.5rem; }
+
+    /* ── SECTION HEADERS ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-number {
+      width: 48px; height: 48px;
+      background: var(--green);
+      color: #fff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .section-title h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .section-title p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    /* ── MODULE CARD ── */
+    .module-card {
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    }
+    .module-num {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+    }
+    .module-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .module-body { padding: 1.5rem; }
+
+    /* ── SUBSECTION ── */
+    .sub-heading {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 1.2rem 0 0.5rem;
+    }
+    .sub-heading:first-child { margin-top: 0; }
+
+    p { margin-bottom: 0.75rem; color: #2c2c2e; }
+
+    /* ── TABLES ── */
+    .tbl-wrap { overflow-x: auto; margin: 0.75rem 0 1.25rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    thead tr { background: var(--green); }
+    thead th {
+      color: #fff;
+      font-weight: 700;
+      padding: 0.7rem 1rem;
+      text-align: left;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:nth-child(even) { background: var(--beige); }
+    tbody td { padding: 0.6rem 1rem; }
+    tbody td:first-child { font-weight: 600; }
+
+    /* ── CODE BLOCK ── */
+    pre {
+      background: #0f1f17;
+      color: #a8ffb0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 0.75rem 0 1.25rem;
+      line-height: 1.7;
+      border-left: 4px solid var(--gold);
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #eef6f0;
+      color: var(--green);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    /* ── BADGES / PILLS ── */
+    .badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 50px;
+      margin: 0.15rem;
+    }
+    .badge-green  { background:#dcfce7; color:#15803d; }
+    .badge-gold   { background:#fef9c3; color:#92400e; }
+    .badge-blue   { background:#dbeafe; color:#1d4ed8; }
+    .badge-purple { background:#ede9fe; color:#6d28d9; }
+    .badge-red    { background:#fee2e2; color:#b91c1c; }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+      font-size: 0.85rem;
+    }
+    .warn-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 0.75rem 0 1.25rem;
+      font-size: 0.85rem;
+    }
+
+    /* ── ARCHITECTURE DIAGRAM ── */
+    .arch-diagram {
+      background: #0f1f17;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    .arch-diagram pre {
+      background: transparent;
+      border: none;
+      color: #7effa8;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── FLOW STEPS ── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 1rem 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      border-bottom: none;
+    }
+    .flow-step:first-child { border-radius: 10px 10px 0 0; }
+    .flow-step:last-child  { border-radius: 0 0 10px 10px; border-bottom: 1px solid var(--border); }
+    .flow-num {
+      min-width: 28px;
+      height: 28px;
+      background: var(--green);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .flow-text strong { color: var(--green); font-size: 0.88rem; display: block; }
+    .flow-text span   { color: var(--muted); font-size: 0.8rem; }
+
+    /* ── TECH STACK CARD ── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+    .tech-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tech-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tech-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem;
+    }
+    .tech-card-header h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .tech-card-header p {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .tech-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed #f0ede8;
+      font-size: 0.8rem;
+    }
+    .tech-row:last-child { border-bottom: none; }
+    .tech-name { font-weight: 600; color: var(--text); }
+    .tech-ver  { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--green); background: #eef6f0; padding: 0.1rem 0.4rem; border-radius: 4px; }
+
+    /* ── SCORE TABLE ── */
+    .score-table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; }
+    .score-table th {
+      background: var(--green);
+      color: #fff;
+      padding: 0.65rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: left;
+    }
+    .score-table td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .score-table tr:nth-child(even) td { background: var(--beige); }
+    .score-val { font-weight: 800; color: var(--green); }
+
+    /* ── PAGE BREAKS ── */
+    .page-break { page-break-before: always; }
+
+    /* ── FOOTER ── */
+    .doc-footer {
+      background: var(--green);
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.78rem;
+      margin-top: 4rem;
+    }
+    .doc-footer strong { color: var(--gold-light); }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      .cover { min-height: auto; padding: 3cm 2cm; }
+      .cover h1 { font-size: 2.4rem; }
+      pre { font-size: 7.5pt; }
+      .tech-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── PRINT BUTTON ── */
+    .print-bar {
+      position: fixed;
+      top: 1.5rem; right: 1.5rem;
+      display: flex; gap: 0.75rem; z-index: 999;
+    }
+    @media print { .print-bar { display: none; } }
+    .btn-print {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.5px;
+      transition: 0.2s;
+    }
+    .btn-print:hover { background: var(--green-light); transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+
+<!-- ── PRINT BUTTON ── -->
+<div class="print-bar">
+  <button class="btn-print" onclick="window.print()">🖨️ Save as PDF / Print</button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     COVER PAGE
+════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Final Year Project Documentation</div>
+  <h1>Automated Institutional<br><span>Intelligence System</span></h1>
+  <p class="cover-subtitle">
+    A Django-based intelligence platform that crawls, extracts, scores, and visualizes
+    data from Tamil Nadu educational institutions using rule-based AI and NLP.
+  </p>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="label">System</span>
+      <span class="value">AIIS</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Framework</span>
+      <span class="value">Django 5.1.6</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Language</span>
+      <span class="value">Python 3.13.2</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Database</span>
+      <span class="value">MySQL 8.x</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="label">Document Type</span>
+      <span class="value">Technical Reference</span>
+    </div>
+  </div>
+  <div class="cover-modules">
+    <span class="cover-mod">M1 · Authentication</span>
+    <span class="cover-mod">M2 · Input Management</span>
+    <span class="cover-mod">M3 · Web Crawling</span>
+    <span class="cover-mod">M4 · Data Extraction</span>
+    <span class="cover-mod">M5 · Data Cleaning</span>
+    <span class="cover-mod">M6 · Database Management</span>
+    <span class="cover-mod">M7 · Intelligence Engine</span>
+    <span class="cover-mod">M8 · Admin Dashboard</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SECTION 1 — PROJECT OVERVIEW
+════════════════════════════════════════════ -->
+<div class="page">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <div class="section-title">
+      <h2>Project Overview</h2>
+      <p>Purpose, scope, and high-level description of the AIIS platform</p>
+    </div>
+  </div>
+
+  <div class="module-card">
+    <div class="module-body">
+      <div class="sub-heading">What is AIIS?</div>
+      <p>The <strong>Automated Institutional Intelligence System (AIIS)</strong> is a full-stack web platform built using Django (Python) and MySQL. Its core purpose is to automate the process of collecting, organizing, scoring, and presenting intelligence data about Tamil Nadu educational institutions — specifically engineering colleges and arts & science colleges with Computer Science departments.</p>
+
+      <div class="sub-heading">Core Objectives</div>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-text"><strong>Input Collection</strong><span>Accept institution URLs manually or via CSV batch upload.</span></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-text"><strong>Automated Crawling</strong><span>Navigate institution websites using controlled, keyword-guided crawlers.</span></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-text"><strong>Data Extraction</strong><span>Harvest departments, faculty contacts, and placement officer details.</span></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-text"><strong>Intelligence Scoring</strong><span>Run rule-based engine to score (0–100), classify maturity, and assign priority.</span></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <div class="flow-text"><strong>Dashboard Visualization</strong><span>Present all data through a rich, interactive admin dashboard.</span></div>
+        </div>
+      </div>
+
+      <div class="sub-heading">System Architecture</div>
+      <div class="arch-diagram">
+        <pre>
+  ┌─────────────────────────────────────────────────────────────┐
+  │                   Django Web Application                    │
+  │                                                             │
+  │  ┌─────────┐   ┌────────────┐      ┌────────────────────┐  │
+  │  │ Module 1│   │  Module 2  │      │     Module 8       │  │
+  │  │  Auth & │──▶│ Institution│──────│ Admin Dashboard    │  │
+  │  │ Access  │   │   Input    │      │  & Visualization   │  │
+  │  └─────────┘   └─────┬──────┘      └────────────────────┘  │
+  │                      │                       ▲              │
+  │                      ▼                       │              │
+  │             ┌─────────────────┐              │              │
+  │             │    Module 3     │              │              │
+  │             │ Controlled Web  │              │              │
+  │             │    Crawling     │              │              │
+  │             └──────┬──────────┘              │              │
+  │                    │                         │              │
+  │                    ▼                         │              │
+  │             ┌─────────────────┐   ┌──────────┴──────────┐  │
+  │             │    Module 4     │   │      Module 7       │  │
+  │             │ Structured Data │──▶│  Rule-Based Intel   │  │
+  │             │   Extraction   │   │  & Classification   │  │
+  │             └──────┬──────────┘   └─────────────────────┘  │
+  │                    │                         ▲              │
+  │                    ▼                         │              │
+  │             ┌─────────────────┐              │              │
+  │             │    Module 5     │──────────────┘              │
+  │             │ Data Cleaning & │                             │
+  │             │ Normalization   │                             │
+  │             └──────┬──────────┘                             │
+  │                    │                                        │
+  │                    ▼                                        │
+  │             ┌─────────────────┐                             │
+  │             │    Module 6     │                             │
+  │             │    Database     │                             │
+  │             │   Management   │                             │
+  │             └─────────────────┘                             │
+  └─────────────────────────────────────────────────────────────┘
+        </pre>
+      </div>
+
+      <div class="sub-heading">Target Domain</div>
+      <p>The system focuses on Tamil Nadu colleges — both <strong>Engineering</strong> (B.E / B.Tech) and <strong>Arts &amp; Science</strong> (B.Sc / BCA / MCA) institutions — with priority given to CS-related departments. The district coverage spans 17 Tamil Nadu districts including Chennai, Coimbatore, Madurai, Salem, and Tirunelveli.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SECTION 2 — DATA FLOW
+════════════════════════════════════════════ -->
+<div class="page page-break">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <div class="section-title">
+      <h2>End-to-End Data Flow</h2>
+      <p>How data moves from admin input to the intelligence dashboard</p>
+    </div>
+  </div>
+  <div class="module-card">
+    <div class="module-body">
+      <pre>
+[Admin] → Login (Module 1) → Authenticated Session
+    ↓
+Input College Name + URL manually  OR  upload CSV (Module 2)
+    ↓
+Click "Trigger Scrape" → Background daemon thread spawned (Module 3)
+    ↓
+Crawl homepage → Build Nav Map → Apply Blacklist Filter → Follow Dept URLs
+    ↓
+Extract: Departments · Faculty (email/name/designation/qualification) · 
+         Placement Officer · District (Module 4)
+    ↓
+Deduplicate by email · Clean names · get_or_create in DB (Module 5)
+    ↓
+Persist: departments + faculty_contacts + placement_officers + scrape_jobs (Module 6)
+    ↓
+Intelligence Engine: Score → Classify Category → Assign Maturity & Priority (Module 7)
+    ↓
+Dashboard: Cards with Score, Badge, Priority · Detail page · Live Job Monitor (Module 8)
+    ↓
+[Admin] views institution profile → uses contact data for outreach
+      </pre>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SECTION 3 — MODULE EXPLANATIONS
+════════════════════════════════════════════ -->
+<div class="page page-break">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <div class="section-title">
+      <h2>Module-by-Module Explanation</h2>
+      <p>Detailed breakdown of all 8 functional modules</p>
+    </div>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 1</span>
+      <span class="module-name">Authentication &amp; Access Control Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Controls who can access the system and what actions they are permitted to perform. Implements a <strong>3-tier Role-Based Access Control (RBAC)</strong> system on top of Django's built-in authentication framework.</p>
+
+      <div class="sub-heading">Source Files</div>
+      <p><code>models.py → UserProfile</code> &nbsp;|&nbsp; <code>views.py → login_view, logout_view, is_main_admin, is_any_role</code> &nbsp;|&nbsp; <code>login.html</code></p>
+
+      <div class="sub-heading">User Roles</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Access Level</th><th>Permissions</th></tr></thead>
+          <tbody>
+            <tr><td>main_admin</td><td>Full Access</td><td>Create/edit/delete institutions, manage users, trigger scrapes</td></tr>
+            <tr><td>editor</td><td>Elevated</td><td>View and edit institution data</td></tr>
+            <tr><td>viewer</td><td>Read-Only</td><td>Browse dashboard data only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Key Implementation Details</div>
+      <p>The <code>UserProfile</code> model extends Django's built-in <code>User</code> via a <strong>OneToOneField</strong>. It adds a <code>role</code> field, an <code>active/disabled</code> status, and a self-referencing <code>created_by</code> ForeignKey that creates an <strong>audit trail</strong> — recording which admin created which sub-account.</p>
+      <p>Login validation is double-layered: Django's <code>authenticate()</code> verifies the password, and a second check ensures the submitted role matches the stored <code>userprofile.role</code>. This prevents a viewer from claiming to be a main admin.</p>
+      <p>Every protected view is decorated with <code>@login_required</code> and <code>@user_passes_test(is_main_admin)</code> or <code>@user_passes_test(is_any_role)</code> to enforce access at the route level.</p>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 2</span>
+      <span class="module-name">Institution Input Management Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Provides two pathways for populating the system with institution data: single manual entry and CSV batch upload. Also handles editing and deletion of institution records.</p>
+
+      <div class="sub-heading">Source Files</div>
+      <p><code>views.py → add_institution, edit_institution, delete_institution, bulk_delete_institutions</code> &nbsp;|&nbsp; <code>forms.py → InstitutionForm, CSVUploadForm</code></p>
+
+      <div class="sub-heading">Input Modes</div>
+      <p><strong>Manual Entry:</strong> Admin provides a college name and URL. The system validates that the URL starts with <code>http://</code> or <code>https://</code> and checks for duplicate URLs before creating a new <code>Institution</code> record.</p>
+      <p><strong>CSV Batch Upload:</strong> Accepts a <code>.csv</code> file with columns <code>college_name</code> and <code>college_url</code>. Processed row-by-row using Python's <code>csv.DictReader</code>. Reports exact results: "X added, Y skipped (duplicates), Z invalid."</p>
+
+      <div class="sub-heading">CRUD Operations</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Operation</th><th>View Function</th><th>Mechanism</th></tr></thead>
+          <tbody>
+            <tr><td>Create</td><td>add_institution</td><td>Manual form or CSV upload → Institution.objects.create()</td></tr>
+            <tr><td>Read</td><td>institution_list</td><td>Institution.objects.all().order_by("-last_updated")</td></tr>
+            <tr><td>Update</td><td>edit_institution</td><td>AJAX POST → returns JsonResponse, no page reload</td></tr>
+            <tr><td>Delete (single)</td><td>delete_institution</td><td>filter().delete() — CASCADE removes all related data</td></tr>
+            <tr><td>Delete (bulk)</td><td>bulk_delete_institutions</td><td>Checkbox selection → filter(id__in=selected_ids).delete()</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 3</span>
+      <span class="module-name">Controlled Web Crawling Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Navigates institution websites in a <strong>controlled, keyword-guided manner</strong>. Rather than blindly crawling every link, it categorizes links intelligently and deliberately avoids irrelevant noise pages.</p>
+
+      <div class="sub-heading">Source Files</div>
+      <p><code>scraper_advanced.py → ScrapeSession, fetch_page_basics, build_nav_map</code> &nbsp;|&nbsp; <code>views.py → _run_scrape_with_tracking, trigger_targeted_scrape</code></p>
+
+      <div class="sub-heading">Crawl Trigger</div>
+      <p>The admin clicks "Trigger Scrape" → a POST request hits <code>/scrape/trigger/</code>. The view immediately spawns a <strong>background daemon thread</strong> (<code>threading.Thread(daemon=True)</code>) and returns a JSON response. The HTTP response is non-blocking — scraping continues while the browser is already freed.</p>
+
+      <div class="sub-heading">Blacklist Filtering (Noise Reduction)</div>
+      <p>Before any URL is visited, it is checked against a blacklist of irrelevant page patterns:</p>
+      <pre>"gallery", "event", "alumni", "exam", "admission", "library",
+"sports", "hostel", "canteen", "tender", "login", "portal",
+"circular", "holiday", "fee", "payment", "nirf", "naac", "iqac"</pre>
+
+      <div class="sub-heading">Navigation Map (build_nav_map)</div>
+      <p>Scans every <code>&lt;a&gt;</code> tag on the homepage and categorizes links into buckets:</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Trigger Keywords</th></tr></thead>
+          <tbody>
+            <tr><td>departments</td><td>"department", "academics", "faculty", "teaching", "programme"</td></tr>
+            <tr><td>placement</td><td>"placement", "career-cell", "training", "recruitment", "corporate"</td></tr>
+            <tr><td>research</td><td>"research", "publication", "scholar", "journal", "coordinator"</td></tr>
+            <tr><td>contact</td><td>"contact"</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Special Targets (High-Fidelity Manifests)</div>
+      <p>For 6 known colleges (SVCE, SREC, American College, Loyola College, SJCT, GAC Nandanam), the system bypasses generic crawling and uses <strong>hardcoded precise URLs</strong> for departments, faculty, and placement pages — ensuring maximum accuracy for key institutions.</p>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 4</span>
+      <span class="module-name">Structured Data Extraction Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Parses fetched HTML pages and extracts <strong>structured records</strong>: department names, faculty details (name, email, designation, qualification, phone), and placement officer contact information.</p>
+
+      <div class="sub-heading">Source Files</div>
+      <p><code>scraper_advanced.py → harvest_departments, extract_staff_details, extract_placement_details, detect_district</code></p>
+
+      <div class="sub-heading">Dual-Strategy Faculty Extraction</div>
+      <p><strong>Strategy 1 — Mailto Link Mining (High Accuracy):</strong> Finds all <code>href="mailto:..."</code> anchor tags. Reads the surrounding parent block (<code>&lt;tr&gt;</code>, <code>&lt;div&gt;</code>, <code>&lt;li&gt;</code>) to extract the faculty member's name from nearby text.</p>
+      <p><strong>Strategy 2 — Block-Level Regex Parsing (Broad Coverage):</strong> Scans all <code>&lt;tr&gt;</code>, <code>&lt;div&gt;</code>, and <code>&lt;article&gt;</code> blocks. Any block containing an email address (matched via regex) is parsed for designation and qualification keywords.</p>
+
+      <div class="sub-heading">Extraction Regex Patterns</div>
+      <pre>Email:  [a-zA-Z0-9.\-_]+@[a-zA-Z0-9.\-_]+\.[a-z]{2,}
+Phone:  (\+91[\-\s]?)?[6-9]\d{9}|\d{3}[\-\s]?\d{3}[\-\s]?\d{4}</pre>
+
+      <div class="sub-heading">Designation & Qualification Detection</div>
+      <p><strong>Designations recognised:</strong> Principal, Director, HOD, Head, Professor, Associate Professor, Assistant Professor, Lecturer, Dean, Registrar</p>
+      <p><strong>Qualifications recognised:</strong> Ph.D, M.E, M.Tech, M.Sc, M.Phil, MBA, MCA, B.E, M.A</p>
+
+      <div class="sub-heading">District Detection</div>
+      <p>Scans the full page text against a list of 17 Tamil Nadu districts (Chennai, Coimbatore, Madurai, Tiruchirappalli, Salem, etc.). Returns the first match found.</p>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 5</span>
+      <span class="module-name">Data Cleaning &amp; Normalization Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Ensures the data entering the database is <strong>accurate, deduplicated, and structurally consistent</strong> — transforming raw unstructured HTML text into clean relational records.</p>
+
+      <div class="sub-heading">Cleaning Operations</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Data Field</th><th>Cleaning Applied</th></tr></thead>
+          <tbody>
+            <tr><td>Faculty Names</td><td>Strips honorifics (Dr., Mr., Ms.), discards words with @/://, stops at digits, Title Case via slug splitting</td></tr>
+            <tr><td>Email Addresses</td><td>Lowercased, stripped of query params (splits on "?"), used as deduplication key</td></tr>
+            <tr><td>Phone Numbers</td><td>Regex filters for valid Indian 10-digit mobile patterns only</td></tr>
+            <tr><td>Department Names</td><td>URL slug parsed: replace("-"," ").replace("_"," ").title()</td></tr>
+            <tr><td>College URLs</td><td>Validated for http/https prefix, trailing slashes normalized</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Deduplication Layers</div>
+      <p><strong>Memory-level:</strong> Within a single scrape, faculty records are stored in a Python <code>dict</code> keyed by email address. A "better" name replaces an "Unidentified" name for the same email.</p>
+      <p><strong>Database-level:</strong> <code>FacultyContact.objects.get_or_create(email=..., institution=..., department=...)</code> prevents duplicate rows across multiple scrape runs.</p>
+
+      <div class="sub-heading">Old Data Purge Before Re-Scrape</div>
+      <p>Before each re-scrape, stale data is wiped:</p>
+      <pre>inst.departments.all().delete()   # CASCADE deletes all related faculty
+PlacementOfficer.objects.filter(institution=inst).delete()</pre>
+
+      <div class="sub-heading">Fallback Data Strategy</div>
+      <p>When live scraping yields zero results for a department, the system checks a curated <code>generic_faculty_fallback</code> list (hardcoded data for key colleges) to ensure no institution is left with an empty record due to temporary website unavailability.</p>
+    </div>
+  </div>
+
+  <!-- MODULE 6 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 6</span>
+      <span class="module-name">Database Management Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Defines, maintains, and manages the full relational database schema. All database operations are performed through the <strong>Django ORM</strong>, with schema changes managed via Django Migrations.</p>
+
+      <div class="sub-heading">Database: MySQL 8.x</div>
+      <p>The system uses MySQL as its production database (<code>aiis_db</code> on <code>localhost:3306</code>), connected via the <code>mysqlclient</code> C-extension library for high performance.</p>
+
+      <div class="sub-heading">6 Database Tables</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Table Name</th><th>Django Model</th><th>Key Fields</th><th>Relationships</th></tr></thead>
+          <tbody>
+            <tr><td>admins</td><td>UserProfile</td><td>role, status, plain_password, created_by</td><td>OneToOne → auth_user; FK → self (audit)</td></tr>
+            <tr><td>institutions</td><td>Institution</td><td>college_name, college_url (UNIQUE), score, maturity, priority, score_breakdown (JSON)</td><td>Root table</td></tr>
+            <tr><td>departments</td><td>Department</td><td>department_name, department_type</td><td>FK → institutions (CASCADE); UNIQUE(institution, name)</td></tr>
+            <tr><td>faculty_contacts</td><td>FacultyContact</td><td>faculty_name, designation, qualification, email, phone_number</td><td>FK → institutions + departments (CASCADE)</td></tr>
+            <tr><td>placement_officers</td><td>PlacementOfficer</td><td>officer_name, email, phone_number, qualification</td><td>OneToOne → institutions (CASCADE)</td></tr>
+            <tr><td>scrape_jobs</td><td>ScrapeJob</td><td>status, faculty_found, depts_found, score_after, error_message, started_at, finished_at</td><td>FK → institutions (SET_NULL); FK → auth_user</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Key Design Decisions</div>
+      <p><strong>CASCADE Deletes:</strong> Deleting an Institution automatically removes all its Departments, FacultyContacts, PlacementOfficer, and ScrapeJobs — maintaining referential integrity with zero manual cleanup.</p>
+      <p><strong>JSONField for Score Breakdown:</strong> The <code>score_breakdown</code> field stores sub-scores as JSON (e.g., <code>{"Faculty Contacts": 30, "Placement Score": 30}</code>), enabling explainable AI without extra tables.</p>
+      <p><strong>SET_NULL on ScrapeJob:</strong> If an institution is deleted, its job history is preserved with a null institution reference — providing a complete audit trail.</p>
+    </div>
+  </div>
+
+  <!-- MODULE 7 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 7</span>
+      <span class="module-name">Rule-Based Intelligence &amp; Priority Classification Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>After data is harvested, this engine automatically analyzes each institution and assigns: a numeric score (0–100), a category (Engineering / Arts &amp; Science), a maturity level, and an engagement priority — all with an explainable breakdown.</p>
+
+      <div class="sub-heading">Source Files</div>
+      <p><code>intelligence_engine.py → run_intelligence_engine(institution_id)</code> — 136 lines, 4 phases</p>
+
+      <div class="sub-heading">Phase 1 — Category Detection</div>
+      <p>Votes on department names using keyword sets. Whichever category accumulates more matching departments wins:</p>
+      <pre>Engineering signals:  b.e, b.tech, m.tech, cse, ece, ai & ds, blockchain, iot
+Arts & Science:       b.sc, bca, mca, m.sc, software systems, data analytics
+Rule: Engineering if eng_count >= arts_count, else Arts_and_Science</pre>
+
+      <div class="sub-heading">Phase 2 — Weighted Scoring (0–100 points)</div>
+      <div class="tbl-wrap">
+        <table class="score-table">
+          <thead><tr><th>Dimension</th><th>Max Points</th><th>Scoring Rule</th></tr></thead>
+          <tbody>
+            <tr><td>Faculty Contacts</td><td class="score-val">30</td><td>≥10 faculty = 30 | ≥5 = 20 | ≥1 = 10 | 0 = 0</td></tr>
+            <tr><td>Department Structure</td><td class="score-val">20</td><td>≥5 depts = 20 | ≥2 = 10 | else = 0</td></tr>
+            <tr><td>Placement / Research Visibility</td><td class="score-val">30</td><td>Has PlacementOfficer = 30 | else = 0</td></tr>
+            <tr><td>Freshness Score</td><td class="score-val">20</td><td>&lt;90 days = 20 | &lt;180 = 15 | &lt;365 = 10 | else = 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Phase 3 — Maturity &amp; Priority Classification</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Score Range</th><th>Maturity</th><th>Priority</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>71 – 100</td><td><span class="badge badge-green">High</span></td><td><span class="badge badge-green">High</span></td><td>Excellent digital presence — primary outreach target</td></tr>
+            <tr><td>41 – 70</td><td><span class="badge badge-blue">Medium</span></td><td><span class="badge badge-blue">Medium</span></td><td>Moderate digital visibility</td></tr>
+            <tr><td>0 – 40</td><td><span class="badge badge-red">Low</span></td><td><span class="badge badge-red">Low</span></td><td>Weak digital presence</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Phase 4 — Explainable Breakdown</div>
+      <p>Sub-scores are serialized as JSON and stored in the <code>score_breakdown</code> JSONField on the Institution record. This powers the explainability feature in the dashboard — users can see exactly why an institution received its score.</p>
+      <pre>{
+  "Faculty Contacts": 30,
+  "Department Structure": 20,
+  "Placement Score": 30,
+  "Freshness Score": 20
+}</pre>
+    </div>
+  </div>
+
+  <!-- MODULE 8 -->
+  <div class="module-card">
+    <div class="module-header">
+      <span class="module-num">MODULE 8</span>
+      <span class="module-name">Admin Dashboard &amp; Visualization Module</span>
+    </div>
+    <div class="module-body">
+      <div class="sub-heading">Purpose</div>
+      <p>Presents all harvested and analyzed data through a modern, interactive web interface — a "Mission Control" dashboard for the intelligence system, with real-time scrape monitoring and full institution profiles.</p>
+
+      <div class="sub-heading">Source Files</div>
+      <p><code>views.py → institution_list, institution_detail, scrape_jobs, scrape_status_api</code> &nbsp;|&nbsp; <code>institution_list.html, institution_detail.html, base.html</code></p>
+
+      <div class="sub-heading">Dashboard Pages</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Page</th><th>URL</th><th>Features</th></tr></thead>
+          <tbody>
+            <tr><td>Main Dashboard</td><td>/</td><td>Summary stat cards, institution card grid, 3-way JS filtering (search + category + priority)</td></tr>
+            <tr><td>Institution Detail</td><td>/institution/detail/&lt;id&gt;/</td><td>Full faculty roster grouped by dept, HOD identified, Placement Officer card, score breakdown</td></tr>
+            <tr><td>Scrape Jobs</td><td>/scrape/jobs/</td><td>Real-time job monitor with per-college logs, status badges (done/running/error/pending)</td></tr>
+            <tr><td>User Management</td><td>/users/</td><td>List all admins, create new user with role, delete user</td></tr>
+            <tr><td>Settings</td><td>/settings/</td><td>Password change (keeps session alive via update_session_auth_hash)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-heading">Real-Time Scrape Monitoring</div>
+      <p>The dashboard maintains an in-memory Python dict (<code>_scrape_job</code>) that tracks per-college logs with timestamps and levels (info/warn/error). The frontend JavaScript polls <code>/scrape/status/</code> every few seconds to update the live job display without a page refresh.</p>
+
+      <div class="sub-heading">Card Grid Filtering (Client-Side JavaScript)</div>
+      <p>Three simultaneous filters — text search, Type (Engineering / Arts &amp; Science), Priority (High / Low) — all operate without a page reload, using <code>card.dataset</code> attributes and DOM visibility toggling.</p>
+
+      <div class="sub-heading">8 HTML Templates</div>
+      <pre>base.html              ← Shared sidebar navigation + layout
+login.html             ← Login page with role selector
+institution_list.html  ← Main card grid dashboard
+institution_detail.html← Per-college intelligence profile
+add_institution.html   ← Manual + CSV input forms
+user_list.html         ← Admin management table
+add_user.html          ← New user creation form
+settings.html          ← Password change UI</pre>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     SECTION 4 — TECHNOLOGY STACK
+════════════════════════════════════════════ -->
+<div class="page page-break">
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <div class="section-title">
+      <h2>Technology Stack</h2>
+      <p>All verified from live project environment — pip list, python --version, settings.py</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Environment:</strong> Python 3.13.2 · Django 5.1.6 · MySQL 8.x · Windows 11 · pip 25.0.1
+  </div>
+
+  <!-- TECH GRID -->
+  <div class="tech-grid">
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#f0fdf4;">🌐</div>
+        <div><h4>Web Framework</h4><p>Core application layer</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">Django</span><span class="tech-ver">5.1.6</span></div>
+      <div class="tech-row"><span class="tech-name">asgiref</span><span class="tech-ver">3.8.1</span></div>
+      <div class="tech-row"><span class="tech-name">sqlparse</span><span class="tech-ver">0.5.3</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#eff6ff;">🗄️</div>
+        <div><h4>Database</h4><p>Storage & ORM</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">MySQL</span><span class="tech-ver">8.x</span></div>
+      <div class="tech-row"><span class="tech-name">mysqlclient</span><span class="tech-ver">2.2.7</span></div>
+      <div class="tech-row"><span class="tech-name">PyMySQL</span><span class="tech-ver">1.1.1</span></div>
+      <div class="tech-row"><span class="tech-name">Django ORM</span><span class="tech-ver">built-in</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#fff7ed;">🕷️</div>
+        <div><h4>Web Scraping</h4><p>Crawling & parsing</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">requests</span><span class="tech-ver">2.32.3</span></div>
+      <div class="tech-row"><span class="tech-name">beautifulsoup4</span><span class="tech-ver">4.13.3</span></div>
+      <div class="tech-row"><span class="tech-name">lxml</span><span class="tech-ver">6.0.3</span></div>
+      <div class="tech-row"><span class="tech-name">urllib3</span><span class="tech-ver">2.3.0</span></div>
+      <div class="tech-row"><span class="tech-name">Playwright</span><span class="tech-ver">1.58.0</span></div>
+      <div class="tech-row"><span class="tech-name">playwright-stealth</span><span class="tech-ver">2.0.3</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#fdf4ff;">🧠</div>
+        <div><h4>NLP & AI</h4><p>Language processing</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">spaCy</span><span class="tech-ver">3.8.14</span></div>
+      <div class="tech-row"><span class="tech-name">en_core_web_sm</span><span class="tech-ver">3.8.0</span></div>
+      <div class="tech-row"><span class="tech-name">google-generativeai</span><span class="tech-ver">0.8.6</span></div>
+      <div class="tech-row"><span class="tech-name">pydantic</span><span class="tech-ver">2.12.5</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#fefce8;">📊</div>
+        <div><h4>Data Science</h4><p>Analytics & computation</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">NumPy</span><span class="tech-ver">2.3.3</span></div>
+      <div class="tech-row"><span class="tech-name">pandas</span><span class="tech-ver">2.3.2</span></div>
+      <div class="tech-row"><span class="tech-name">scikit-learn</span><span class="tech-ver">1.7.2</span></div>
+      <div class="tech-row"><span class="tech-name">scipy</span><span class="tech-ver">1.16.1</span></div>
+      <div class="tech-row"><span class="tech-name">matplotlib</span><span class="tech-ver">3.10.6</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#fef2f2;">🔒</div>
+        <div><h4>Security</h4><p>Auth & protection</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">cryptography</span><span class="tech-ver">46.0.6</span></div>
+      <div class="tech-row"><span class="tech-name">zaproxy (OWASP)</span><span class="tech-ver">0.4.0</span></div>
+      <div class="tech-row"><span class="tech-name">Django CSRF</span><span class="tech-ver">built-in</span></div>
+      <div class="tech-row"><span class="tech-name">Django Auth</span><span class="tech-ver">built-in</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#f0fdf4;">🖼️</div>
+        <div><h4>Frontend</h4><p>UI & interactivity</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">Vanilla CSS</span><span class="tech-ver">custom</span></div>
+      <div class="tech-row"><span class="tech-name">Vanilla JS (ES6)</span><span class="tech-ver">—</span></div>
+      <div class="tech-row"><span class="tech-name">Font Awesome 6</span><span class="tech-ver">CDN</span></div>
+      <div class="tech-row"><span class="tech-name">Google Fonts</span><span class="tech-ver">CDN</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#ecfeff;">⚙️</div>
+        <div><h4>Concurrency</h4><p>Background processing</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">threading.Thread</span><span class="tech-ver">stdlib</span></div>
+      <div class="tech-row"><span class="tech-name">daemon=True</span><span class="tech-ver">pattern</span></div>
+      <div class="tech-row"><span class="tech-name">JsonResponse API</span><span class="tech-ver">Django</span></div>
+      <div class="tech-row"><span class="tech-name">JS Polling</span><span class="tech-ver">vanilla</span></div>
+    </div>
+
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background:#f5f5f5;">🛠️</div>
+        <div><h4>Dev Tools</h4><p>Code quality & CLI</p></div>
+      </div>
+      <div class="tech-row"><span class="tech-name">black</span><span class="tech-ver">26.3.1</span></div>
+      <div class="tech-row"><span class="tech-name">rich</span><span class="tech-ver">14.3.3</span></div>
+      <div class="tech-row"><span class="tech-name">tqdm</span><span class="tech-ver">4.67.3</span></div>
+      <div class="tech-row"><span class="tech-name">colorama</span><span class="tech-ver">0.4.6</span></div>
+    </div>
+
+  </div>
+
+  <!-- FULL STACK TABLE -->
+  <br>
+  <div class="section-header" style="margin-top:2rem;">
+    <div class="section-number" style="background:var(--gold);">★</div>
+    <div class="section-title">
+      <h2>Complete Package Reference</h2>
+      <p>All installed packages with exact versions (from pip list)</p>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Package</th><th>Version</th><th>Category</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Python</td><td>3.13.2</td><td><span class="badge badge-green">Runtime</span></td><td>Core programming language</td></tr>
+        <tr><td>Django</td><td>5.1.6</td><td><span class="badge badge-green">Framework</span></td><td>Web framework (MVC, ORM, auth, templates)</td></tr>
+        <tr><td>asgiref</td><td>3.8.1</td><td><span class="badge badge-green">Framework</span></td><td>Django async/WSGI compatibility layer</td></tr>
+        <tr><td>sqlparse</td><td>0.5.3</td><td><span class="badge badge-green">Framework</span></td><td>Django ORM SQL query formatting</td></tr>
+        <tr><td>mysqlclient</td><td>2.2.7</td><td><span class="badge badge-blue">Database</span></td><td>C-extension MySQL driver (primary)</td></tr>
+        <tr><td>PyMySQL</td><td>1.1.1</td><td><span class="badge badge-blue">Database</span></td><td>Pure-Python MySQL fallback driver</td></tr>
+        <tr><td>requests</td><td>2.32.3</td><td><span class="badge badge-gold">Scraping</span></td><td>HTTP client for fetching web pages</td></tr>
+        <tr><td>beautifulsoup4</td><td>4.13.3</td><td><span class="badge badge-gold">Scraping</span></td><td>HTML DOM parsing and navigation</td></tr>
+        <tr><td>lxml</td><td>6.0.3</td><td><span class="badge badge-gold">Scraping</span></td><td>Fast C-based HTML/XML parser (BS4 backend)</td></tr>
+        <tr><td>urllib3</td><td>2.3.0</td><td><span class="badge badge-gold">Scraping</span></td><td>HTTP connection pooling under requests</td></tr>
+        <tr><td>certifi</td><td>2025.1.31</td><td><span class="badge badge-gold">Scraping</span></td><td>SSL certificate authority bundle</td></tr>
+        <tr><td>charset-normalizer</td><td>3.4.1</td><td><span class="badge badge-gold">Scraping</span></td><td>Charset detection for non-UTF8 pages</td></tr>
+        <tr><td>playwright</td><td>1.58.0</td><td><span class="badge badge-gold">Scraping</span></td><td>Headless browser for JS-rendered pages</td></tr>
+        <tr><td>playwright-stealth</td><td>2.0.3</td><td><span class="badge badge-gold">Scraping</span></td><td>Anti-bot detection bypass</td></tr>
+        <tr><td>spaCy</td><td>3.8.14</td><td><span class="badge badge-purple">NLP/AI</span></td><td>Named entity recognition for name extraction</td></tr>
+        <tr><td>en_core_web_sm</td><td>3.8.0</td><td><span class="badge badge-purple">NLP/AI</span></td><td>Pre-trained English NLP model</td></tr>
+        <tr><td>google-generativeai</td><td>0.8.6</td><td><span class="badge badge-purple">NLP/AI</span></td><td>Google Gemini AI API client</td></tr>
+        <tr><td>google-api-python-client</td><td>2.193.0</td><td><span class="badge badge-purple">NLP/AI</span></td><td>Google API HTTP wrapper</td></tr>
+        <tr><td>pydantic</td><td>2.12.5</td><td><span class="badge badge-purple">NLP/AI</span></td><td>Data validation and schema enforcement</td></tr>
+        <tr><td>numpy</td><td>2.3.3</td><td><span class="badge badge-gold">Data Science</span></td><td>Numerical array computation</td></tr>
+        <tr><td>pandas</td><td>2.3.2</td><td><span class="badge badge-gold">Data Science</span></td><td>CSV parsing and tabular data manipulation</td></tr>
+        <tr><td>scikit-learn</td><td>1.7.2</td><td><span class="badge badge-gold">Data Science</span></td><td>Machine learning classification algorithms</td></tr>
+        <tr><td>scipy</td><td>1.16.1</td><td><span class="badge badge-gold">Data Science</span></td><td>Scientific and statistical computing</td></tr>
+        <tr><td>matplotlib</td><td>3.10.6</td><td><span class="badge badge-gold">Data Science</span></td><td>Data visualization and dashboard charts</td></tr>
+        <tr><td>Pillow</td><td>11.2.1</td><td><span class="badge badge-gold">Data Science</span></td><td>Image processing support</td></tr>
+        <tr><td>cryptography</td><td>46.0.6</td><td><span class="badge badge-red">Security</span></td><td>Low-level cryptographic primitives</td></tr>
+        <tr><td>zaproxy</td><td>0.4.0</td><td><span class="badge badge-red">Security</span></td><td>OWASP ZAP security scanner API client</td></tr>
+        <tr><td>black</td><td>26.3.1</td><td><span class="badge badge-blue">Dev Tools</span></td><td>Python code formatter</td></tr>
+        <tr><td>rich</td><td>14.3.3</td><td><span class="badge badge-blue">Dev Tools</span></td><td>Colorized terminal output</td></tr>
+        <tr><td>tqdm</td><td>4.67.3</td><td><span class="badge badge-blue">Dev Tools</span></td><td>Progress bars for scraping operations</td></tr>
+        <tr><td>colorama</td><td>0.4.6</td><td><span class="badge badge-blue">Dev Tools</span></td><td>Windows terminal color support</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Django Middleware -->
+  <br>
+  <div class="sub-heading" style="margin-top:1rem; font-size:0.85rem; color:var(--green);">Django Middleware Stack (settings.py)</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Middleware</th><th>Security Role</th></tr></thead>
+      <tbody>
+        <tr><td>SecurityMiddleware</td><td>HTTPS enforcement, XSS headers, Strict-Transport-Security</td></tr>
+        <tr><td>SessionMiddleware</td><td>Cookie-based login sessions</td></tr>
+        <tr><td>CommonMiddleware</td><td>URL normalization, browser caching</td></tr>
+        <tr><td>CsrfViewMiddleware</td><td>Cross-Site Request Forgery token protection</td></tr>
+        <tr><td>AuthenticationMiddleware</td><td>Attaches logged-in user to every request</td></tr>
+        <tr><td>MessageMiddleware</td><td>Flash messages (success/error/warning)</td></tr>
+        <tr><td>XFrameOptionsMiddleware</td><td>Clickjacking prevention via X-Frame-Options header</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<div class="doc-footer">
+  <strong>Automated Institutional Intelligence System (AIIS)</strong> &nbsp;·&nbsp;
+  Final Year Project Documentation &nbsp;·&nbsp;
+  Django 5.1.6 · Python 3.13.2 · MySQL 8.x &nbsp;·&nbsp;
+  <em>Generated April 2026</em>
+</div>
+
+</body>
+</html>

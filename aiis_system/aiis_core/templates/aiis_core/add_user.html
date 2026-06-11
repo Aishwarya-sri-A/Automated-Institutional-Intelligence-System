@@ -1,0 +1,93 @@
+{% extends 'aiis_core/base.html' %}
+
+{% block content %}
+<div class="header">
+    <div class="page-title">
+        <p class="breadcrumbs">Admin › Users › Add User</p>
+        <h1>Create New Account</h1>
+        <p>Assign roles and credentials for system access</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'user_list' %}" class="btn-secondary" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+            <i class="fa-solid fa-chevron-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div style="max-width: 600px; margin: 0 auto; background-color: var(--white); padding: 3rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+    {% if messages %}
+    <div style="margin-bottom: 2rem;">
+        {% for message in messages %}
+        <div style="padding: 1rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.5rem; background-color: #fde8e8; color: #9b1c1c;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label style="color: var(--primary-green); font-weight: 700;">Username</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" name="username" placeholder="e.g. jdoe_admin" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="color: var(--primary-green); font-weight: 700;">Password</label>
+            <div class="input-wrapper" style="position: relative;">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" name="password" id="user-password" placeholder="Enter secure password" required style="padding-right: 3rem;">
+                <button type="button" onclick="toggleInputType()" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; height: 100%; display: flex; align-items: center; justify-content: center; width: 30px;">
+                    <i id="toggle-icon" class="fa-solid fa-eye-slash"></i>
+                </button>
+            </div>
+        </div>
+
+        <script>
+            function toggleInputType() {
+                const input = document.getElementById('user-password');
+                const icon = document.getElementById('toggle-icon');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            }
+        </script>
+
+        <div class="form-group">
+            <label style="color: var(--primary-green); font-weight: 700;">Assign Role</label>
+            <div class="role-selector" style="margin-top: 1rem;">
+                <div class="role-option">
+                    <input type="radio" name="role" id="role-admin" value="main_admin" checked>
+                    <label for="role-admin" class="role-label">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Main Admin</span>
+                    </label>
+                </div>
+                <div class="role-option">
+                    <input type="radio" name="role" id="role-viewer" value="viewer">
+                    <label for="role-viewer" class="role-label">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Viewer</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 3rem;">
+            <a href="{% url 'user_list' %}" class="btn-secondary" style="flex: 1; justify-content: center;">Cancel</a>
+            <button type="submit" class="btn-primary" style="flex: 2; justify-content: center;">
+                <i class="fa-solid fa-user-check"></i> Create User
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

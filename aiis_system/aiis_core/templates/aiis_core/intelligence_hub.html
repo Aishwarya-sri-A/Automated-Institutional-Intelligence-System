@@ -1,0 +1,173 @@
+{% extends 'aiis_core/base.html' %}
+{% load aiis_core_extras %}
+
+{% block title %}Intelligence Hub — AIIS{% endblock %}
+
+{% block content %}
+<style>
+    /* --- GRID STYLES --- */
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; padding: 2rem; background: var(--secondary-beige); border-radius: 40px; }
+    
+    .simple-card { background: #fff; border-radius: 20px; padding: 1.5rem; border: 1px solid rgba(0,0,0,0.05); cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; justify-content: space-between; min-height: 140px; }
+    .simple-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15); border-color: var(--accent-gold); }
+    
+    .card-score { font-size: 2.2rem; font-weight: 950; color: var(--primary-green); line-height: 1; margin-bottom: 0.5rem; }
+    .card-name { font-family: var(--font-serif); font-size: 1.1rem; color: #1a2e24; margin: 0; line-height: 1.3; }
+    
+    /* --- MODAL STYLES --- */
+    .hub-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center; }
+    .hub-modal-content { background: #fff; width: min(650px, 95vw); border-radius: 28px; overflow: hidden; animation: modalPop 0.4s ease; border: 1px solid #d4af37; }
+    
+    @keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    
+    .modal-header-hub { background: #1a2e24; color: #fff; padding: 2rem; position: relative; }
+    .modal-title-hub { font-family: var(--font-serif); font-size: 1.5rem; color: #d4af37; margin: 0 0 0.5rem; }
+    .close-hub { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; cursor: pointer; color: #fff; opacity: 0.5; }
+    
+    .stat-strip { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem; border-bottom: 1px solid #f0f0f0; }
+    .stat-strip:last-child { border-bottom: none; }
+    .stat-label-hub { display: flex; align-items: center; gap: 1rem; font-weight: 700; color: var(--primary-green); font-size: 0.9rem; }
+    .stat-icon-hub { width: 36px; height: 36px; border-radius: 10px; background: rgba(212, 175, 55, 0.1); color: #d4af37; display: flex; align-items: center; justify-content: center; }
+    
+    .points-tag { background: #d4af37; color: #fff; font-size: 0.7rem; font-weight: 900; padding: 0.3rem 0.7rem; border-radius: 6px; margin-left: 0.5rem; }
+    .count-tag { color: #999; font-size: 0.8rem; font-weight: 600; }
+</style>
+
+<div class="header" style="margin-bottom: 2rem;">
+    <div class="page-title">
+        <p class="breadcrumbs">Analytics › Hub</p>
+        <h1>Intelligence Hub</h1>
+        <p>A refined view of institutional maturity and classification</p>
+    </div>
+</div>
+
+<!-- HYBRID CONTROL -->
+<div style="background: #1a2e24; padding: 1.5rem 2rem; border-radius: 22px; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid #d4af37;">
+    <div style="color: #fff;">
+        <span style="font-size: 0.65rem; font-weight: 800; color: #d4af37; text-transform: uppercase;">Engine Selection</span>
+        <h3 style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Mode: {{ scoring_mode|upper }}</h3>
+    </div>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="toggle_score_mode" value="1">
+        <select name="scoring_mode" onchange="this.form.submit()" style="background: transparent; color: #d4af37; border: 1.2px solid #d4af37; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 800; font-size: 0.8rem; outline: none; cursor: pointer;">
+            <option value="rule_base" {% if scoring_mode == 'rule_base' %}selected{% endif %}>Rule-Based Engine</option>
+            <option value="ml_model" {% if scoring_mode == 'ml_model' %}selected{% endif %}>AI Machine Learning Brain</option>
+        </select>
+    </form>
+</div>
+
+<div class="hub-grid">
+    {% for item in institutions %}
+    {% with f_score=item.score_breakdown|get_item:"Faculty Contacts"|default:0 d_score=item.score_breakdown|get_item:"Department Structure"|default:0 p_score=item.score_breakdown|get_item:"Placement Score"|default:0 r_score=item.score_breakdown|get_item:"Research/Events Visibility"|default:0 p_status=item.placement_officer|yesno:"FOUND,MISSING" %}
+    <div class="simple-card" onclick="openDetails('{{ item.college_name|escapejs }}', '{{ item.score }}', '{{ item.faculty_contacts.count }}', '{{ item.departments.count }}', '{{ item.maturity }}', '{{ item.priority }}', '{{ f_score }}', '{{ d_score }}', '{{ p_score }}{{ r_score }}', '{{ p_status }}', '{{ item.institution_id }}')">
+    {% endwith %}
+        <div>
+            <div class="card-score">{{ item.score|floatformat:0 }}</div>
+            <h3 class="card-name">{{ item.college_name }}</h3>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+             <span style="font-size: 0.6rem; font-weight: 800; color: #d4af37; letter-spacing: 1px; text-transform: uppercase;">{{ item.maturity }} MATURITY</span>
+             <i class="fa-solid fa-arrow-right" style="color: #ddd;"></i>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ANALYTICS MODAL -->
+<div id="analytics-modal" class="hub-modal">
+    <div class="hub-modal-content">
+        <div class="modal-header-hub">
+            <span class="close-hub" onclick="closeDetails()">&times;</span>
+            <div style="font-size: 0.65rem; font-weight: 800; color: #d4af37; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem;">Institutional Analytics Report</div>
+            <h2 id="m-name" class="modal-title-hub">Institution Name</h2>
+            <div style="display: flex; gap: 0.8rem; margin-top: 1rem;">
+                <span id="m-maturity" style="background: rgba(212, 175, 55, 0.2); color: #d4af37; padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.7rem; font-weight: 800;">HIGH MATURITY</span>
+                <span id="m-priority" style="background: rgba(255,255,255,0.1); color: #fff; padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.7rem; font-weight: 800;">LOW PRIORITY</span>
+            </div>
+        </div>
+
+        <div style="padding: 1rem;">
+            <div class="stat-strip">
+                <div class="stat-label-hub">
+                    <div class="stat-icon-hub"><i class="fa-solid fa-users"></i></div>
+                    Faculty Profiles Found
+                </div>
+                <div>
+                    <span id="m-faculty-count" class="count-tag">12 found</span>
+                    <span id="m-faculty-score" class="points-tag">+20 pts</span>
+                </div>
+            </div>
+            <div class="stat-strip">
+                <div class="stat-label-hub">
+                    <div class="stat-icon-hub"><i class="fa-solid fa-building"></i></div>
+                    Departmental Breadth
+                </div>
+                <div>
+                    <span id="m-dept-count" class="count-tag">5 depts</span>
+                    <span id="m-dept-score" class="points-tag">+10 pts</span>
+                </div>
+            </div>
+            <div class="stat-strip">
+                <div class="stat-label-hub">
+                    <div class="stat-icon-hub"><i class="fa-solid fa-briefcase"></i></div>
+                    Placement/Industry Hub
+                </div>
+                <div>
+                    <span id="m-placement-status" class="count-tag">FOUND</span>
+                    <span id="m-placement-score" class="points-tag">+30 pts</span>
+                </div>
+            </div>
+            <div class="stat-strip" style="background: #f9f9f9; border-radius: 0 0 28px 28px;">
+                <div class="stat-label-hub" style="font-size: 1.1rem; color: #1a2e24;">
+                    Total Intelligence Score
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 900; color: var(--primary-green);" id="m-total-score">90 / 100</div>
+            </div>
+        </div>
+
+        <div style="padding: 1.5rem 2rem; border-top: 1px solid #eee; display: flex; gap: 1rem;">
+            <form method="POST" style="flex: 1;">
+                 {% csrf_token %}
+                 <input type="hidden" name="recalculate" value="1">
+                 <input type="hidden" name="institution_id" id="m-inst-id">
+                 <button type="submit" style="width: 100%; border: 1.5px solid #eee; background: #fff; color: #666; font-weight: 800; padding: 0.8rem; border-radius: 12px; cursor: pointer;">
+                    <i class="fa-solid fa-arrows-rotate"></i> RE-SYNC SCORES
+                 </button>
+            </form>
+            <a href="#" id="m-report-link" style="flex: 1.2; background: var(--primary-green); color: #fff; padding: 0.8rem; border-radius: 12px; text-align: center; text-decoration: none; font-weight: 800;">
+                FULL PROFILE REPORT <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function openDetails(name, score, fCount, dCount, maturity, priority, fScore, dScore, pScore, pStatus, id) {
+    document.getElementById('m-name').innerText = name;
+    document.getElementById('m-total-score').innerText = Math.round(score) + " / 100";
+    document.getElementById('m-faculty-count').innerText = fCount + " profiles";
+    document.getElementById('m-faculty-score').innerText = "+" + fScore + " pts";
+    document.getElementById('m-dept-count').innerText = dCount + " depts";
+    document.getElementById('m-dept-score').innerText = "+" + dScore + " pts";
+    document.getElementById('m-placement-status').innerText = pStatus;
+    document.getElementById('m-placement-score').innerText = "+" + pScore + " pts";
+    document.getElementById('m-maturity').innerText = maturity.toUpperCase() + " MATURITY";
+    document.getElementById('m-priority').innerText = priority.toUpperCase() + " PRIORITY";
+    document.getElementById('m-inst-id').value = id;
+    document.getElementById('m-report-link').href = `/institution/detail/${id}/`;
+    
+    document.getElementById('analytics-modal').style.display = 'flex';
+}
+
+function closeDetails() {
+    document.getElementById('analytics-modal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+  if (event.target == document.getElementById('analytics-modal')) {
+    closeDetails();
+  }
+}
+</script>
+{% endblock %}

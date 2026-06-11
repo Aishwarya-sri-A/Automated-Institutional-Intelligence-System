@@ -1,0 +1,852 @@
+{% extends 'aiis_core/base.html' %}
+{% load aiis_core_extras %}
+
+{% block title %}Scrape Jobs — AIIS{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ── PAGE HEADER ── */
+  .sj-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+  .sj-title h1 { font-family:var(--font-serif); font-size:1.9rem; color:var(--primary-green); margin:0; }
+  .sj-title p  { font-size:0.82rem; color:var(--text-muted); margin:0.25rem 0 0; }
+
+  /* ── STAT CARDS ── */
+  .sj-stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+  .sj-stat  { background:#fff; border:1px solid var(--border-color); border-radius:20px; padding:1.25rem 1.5rem; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  .sj-stat-label { font-size:0.68rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:.4rem; }
+  .sj-stat-val   { font-size:2rem; font-weight:900; color:var(--primary-green); line-height:1; }
+  .sj-stat-sub   { font-size:0.72rem; color:var(--text-muted); margin-top:.3rem; }
+
+  /* ── MODAL & FORMS ── */
+  .modal-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:none; justify-content:center; align-items:center; backdrop-filter:blur(4px); }
+  .modal-content { background:#fff; border-radius:24px; width:90%; max-width:800px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.15); animation:modal-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes modal-pop { 0% { transform:scale(0.9); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; padding:1.5rem 2rem; border-bottom:1px solid var(--border-color); }
+  .modal-header h2 { margin:0; font-family:var(--font-serif); font-size:1.5rem; color:var(--primary-green); }
+  .modal-close { background:none; border:none; font-size:2rem; line-height:1; cursor:pointer; color:var(--text-muted); transition:0.2s; padding:0; outline:none; }
+  .modal-close:hover { color:#ef4444; }
+  .modal-body { padding:2rem; }
+
+  .sj-forms { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  @media(max-width:700px){ .sj-forms{grid-template-columns:1fr;} }
+  .sj-form-card { background:#fff; border:1px solid var(--border-color); border-radius:20px; padding:1.5rem; }
+  .sj-form-title { display:flex; align-items:center; gap:.75rem; font-size:.88rem; font-weight:800; color:var(--primary-green); margin-bottom:1.2rem; }
+  .sj-form-title i { color:var(--accent-gold); }
+  .sj-input { width:100%; padding:.7rem 1rem; border:1.5px solid var(--border-color); border-radius:12px; font-size:.85rem; font-family:var(--font-sans); outline:none; transition:.2s; background:var(--secondary-beige); }
+  .sj-input:focus { border-color:var(--primary-green-light); background:#fff; }
+  .sj-input-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-bottom:.75rem; }
+  @media(max-width:500px){ .sj-input-row{grid-template-columns:1fr;} }
+  .sj-btn { padding:.7rem 1.5rem; border:none; border-radius:12px; font-size:.82rem; font-weight:800; cursor:pointer; font-family:var(--font-sans); transition:.2s; display:inline-flex; align-items:center; gap:.5rem; }
+  .sj-btn-primary { background:var(--primary-green); color:#fff; }
+  .sj-btn-primary:hover { background:var(--primary-green-light); transform:translateY(-1px); }
+  .sj-btn-gold { background:var(--accent-gold); color:#fff; }
+  .sj-btn-gold:hover { opacity:.9; transform:translateY(-1px); }
+  .sj-btn-danger { background:#ef4444; color:#fff; }
+  .sj-btn-danger:hover { background:#dc2626; }
+  .sj-btn-sm { padding:.5rem 1rem; font-size:.75rem; border-radius:10px; }
+
+  /* ── TRIGGER BAR ── */
+  .trigger-bar { background:linear-gradient(135deg,var(--primary-green) 0%,#0f2d22 100%); border-radius:20px; padding:1.5rem 2rem; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; margin-bottom:2rem; flex-wrap:wrap; }
+  .trigger-info h3 { font-family:var(--font-serif); color:#fff; font-size:1.1rem; margin:0 0 .2rem; }
+  .trigger-info p  { color:rgba(255,255,255,.6); font-size:.78rem; margin:0; }
+  .trigger-actions { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; }
+  #engine-status { font-size:.75rem; font-weight:700; padding:.4rem .9rem; border-radius:50px; }
+  .status-idle    { background:rgba(255,255,255,.12); color:rgba(255,255,255,.7); }
+  .status-running { background:#22c55e; color:#fff; animation:pulse-green 1.5s infinite; }
+  @keyframes pulse-green{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4);}50%{box-shadow:0 0 0 8px rgba(34,197,94,0);}}
+
+  /* ── JOB MONITOR GRID ── */
+  .monitor-section { margin-bottom:2rem; }
+  .monitor-title { display:flex; align-items:center; gap:.75rem; font-size:.78rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:1rem; }
+  .monitor-title::after { content:''; flex:1; height:1px; background:var(--border-color); }
+
+  .college-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.25rem; }
+  .college-card { background:#fff; border:1px solid var(--border-color); border-radius:18px; overflow:hidden; transition:box-shadow .2s; }
+  .college-card:hover { box-shadow:0 8px 25px rgba(0,0,0,.08); }
+
+  /* Card status stripes */
+  .cc-top { height:4px; }
+  .cc-top.done    { background:linear-gradient(90deg,#22c55e,#16a34a); }
+  .cc-top.running { background:linear-gradient(90deg,#f59e0b,#d97706); animation:shimmer 1.5s infinite; }
+  .cc-top.pending { background:#e5e7eb; }
+  .cc-top.error   { background:linear-gradient(90deg,#ef4444,#b91c1c); }
+  @keyframes shimmer{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+  .cc-body { padding:1.25rem; }
+  .cc-name { font-weight:800; font-size:.92rem; color:var(--primary-green); margin-bottom:.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cc-url  { font-size:.7rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:.9rem; }
+
+  .cc-status-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.9rem; }
+  .cc-badge { font-size:.65rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; padding:.3rem .75rem; border-radius:50px; }
+  .cc-badge.done    { background:#dcfce7; color:#15803d; }
+  .cc-badge.running { background:#fef3c7; color:#92400e; }
+  .cc-badge.pending { background:#f3f4f6; color:#6b7280; }
+  .cc-badge.error   { background:#fee2e2; color:#b91c1c; }
+
+  .cc-score { font-size:1.1rem; font-weight:900; }
+  .cc-score.high { color:#16a34a; }
+  .cc-score.med  { color:#d97706; }
+  .cc-score.low  { color:#dc2626; }
+  .cc-score.none { color:#d1d5db; }
+
+  .cc-meta { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem; margin-bottom:.9rem; }
+  .cc-meta-item { background:var(--secondary-beige); border-radius:10px; padding:.5rem .6rem; text-align:center; }
+  .cc-meta-item .cc-meta-val { font-size:.9rem; font-weight:800; color:var(--primary-green); }
+  .cc-meta-item .cc-meta-lbl { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); }
+
+
+  .cc-footer { padding:.75rem 1.25rem; border-top:1px solid var(--border-color); display:flex; gap:.5rem; justify-content:flex-end; }
+
+  /* ── QUEUE TABLES ── */
+  .queue-section { margin-bottom:2rem; }
+  .queue-card { background:#fff; border:1px solid var(--border-color); border-radius:20px; overflow:hidden; }
+  .queue-card-header { display:flex; align-items:center; justify-content:space-between; padding:1.1rem 1.5rem; border-bottom:1px solid var(--border-color); }
+  .queue-card-header h3 { font-size:.88rem; font-weight:800; color:var(--primary-green); margin:0; display:flex; align-items:center; gap:.6rem; }
+  .queue-count { background:var(--primary-green); color:#fff; font-size:.65rem; font-weight:800; padding:.25rem .65rem; border-radius:50px; }
+  .queue-table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  .queue-table th { background:var(--secondary-beige); color:var(--text-muted); font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.8px; padding:.7rem 1.25rem; text-align:left; }
+  .queue-table td { padding:.65rem 1.25rem; border-bottom:1px solid #f5f3ef; }
+  .queue-table tr:last-child td { border-bottom:none; }
+  .queue-table tr:hover td { background:#fafaf8; }
+  .score-pill { display:inline-block; font-size:.7rem; font-weight:900; padding:.25rem .6rem; border-radius:50px; }
+  .score-pill.high { background:#dcfce7; color:#15803d; }
+  .score-pill.med  { background:#fef9c3; color:#b45309; }
+  .score-pill.low  { background:#fee2e2; color:#b91c1c; }
+  .score-pill.none { background:#f3f4f6; color:#9ca3af; }
+  .prio-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:.4rem; }
+  .prio-dot.High   { background:#22c55e; }
+  .prio-dot.Medium { background:#f59e0b; }
+  .prio-dot.Low    { background:#ef4444; }
+  .empty-row td { text-align:center; color:var(--text-muted); padding:2.5rem; font-size:.85rem; }
+
+  /* ── RESCRAPE INDICATOR ── */
+  .rescrape-spinner { display:none; }
+  .rescraping .rescrape-spinner { display:inline-block; }
+  .rescraping .rescrape-text   { display:none; }
+
+  /* ── TABS ── */
+  .sj-tab-btn { background:none; border:none; padding:0.6rem 1rem; border-radius:12px; font-size:0.85rem; font-weight:800; color:var(--text-muted); cursor:pointer; font-family:var(--font-sans); transition:all 0.2s; display:flex; align-items:center; gap:0.6rem; }
+  .sj-tab-btn:hover { background:var(--secondary-beige); color:var(--primary-green); }
+  .sj-tab-btn.active { background:#fff; color:var(--primary-green); box-shadow:0 2px 8px rgba(0,0,0,0.06); border:1px solid var(--border-color); }
+  .tab-badge { font-size:0.65rem; padding:0.15rem 0.5rem; border-radius:50px; font-weight:900; }
+  .scraped-bg { background:#dcfce7; color:#15803d; }
+   .pending-bg { background:#fef9c3; color:#92400e; }
+  .insight-hidden { display:none !important; }
+</style>
+
+<!-- ── PAGE HEADER ── -->
+<div class="sj-header">
+  <div class="sj-title">
+    <p class="breadcrumbs" style="font-size:.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:.25rem;">Admin › Scrape Control</p>
+    <h1><i class="fa-solid fa-satellite-dish" style="color:var(--accent-gold); font-size:1.5rem;"></i> Scrape Jobs</h1>
+    <p>Manage the scraping queue, trigger intelligence collection, and monitor real-time harvesting.</p>
+  </div>
+  <button class="sj-btn sj-btn-primary" onclick="document.getElementById('add-college-modal').style.display='flex'">
+    <i class="fa-solid fa-plus"></i> Add College
+  </button>
+</div>
+
+<!-- ── STAT CARDS ── -->
+<div class="sj-stats">
+  <div class="sj-stat">
+    <div class="sj-stat-label">Total Colleges</div>
+    <div class="sj-stat-val" id="stat-total">{{ scraped.count|add:unscraped.count }}</div>
+    <div class="sj-stat-sub">in system</div>
+  </div>
+  <div class="sj-stat">
+    <div class="sj-stat-label">Scraped</div>
+    <div class="sj-stat-val" id="stat-scraped" style="color:#16a34a;">{{ scraped.count }}</div>
+    <div class="sj-stat-sub">with intelligence score</div>
+  </div>
+  <div class="sj-stat">
+    <div class="sj-stat-label">Pending</div>
+    <div class="sj-stat-val" id="stat-pending" style="color:#f59e0b;">{{ unscraped.count }}</div>
+    <div class="sj-stat-sub">awaiting harvest</div>
+  </div>
+  <div class="sj-stat">
+    <div class="sj-stat-label">Engine Status</div>
+    <div class="sj-stat-val" id="stat-engine" style="font-size:1rem; padding-top:.4rem;">
+      {% if job.running %}<span style="color:#22c55e;">● Running</span>{% else %}<span style="color:#6b7280;">● Idle</span>{% endif %}
+    </div>
+    <div class="sj-stat-sub" id="stat-engine-sub">
+      {% if job.started_at %}Started {{ job.started_at }}{% else %}No active job{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD COLLEGE MODAL ── -->
+<div id="add-college-modal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add New College</h2>
+      <button class="modal-close" onclick="document.getElementById('add-college-modal').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="sj-forms">
+        <!-- Manual -->
+        <div class="sj-form-card">
+          <div class="sj-form-title"><i class="fa-solid fa-pen-to-square"></i> Add College Manually</div>
+          <form method="post" action="{% url 'scrape_jobs' %}">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="manual">
+            <div class="sj-input-row" style="grid-template-columns:1fr; margin-bottom:1rem;">
+              <input type="text" name="college_name" class="sj-input" placeholder="College Name" required>
+              <input type="url"  name="college_url"  class="sj-input" placeholder="https://college.ac.in" required>
+            </div>
+            <button type="submit" class="sj-btn sj-btn-primary" style="width:100%; justify-content:center;">
+              <i class="fa-solid fa-plus"></i> Add to Queue
+            </button>
+          </form>
+        </div>
+
+        <!-- CSV -->
+        <div class="sj-form-card">
+          <div class="sj-form-title"><i class="fa-solid fa-file-csv"></i> Batch Upload via CSV</div>
+          <form method="post" action="{% url 'scrape_jobs' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="csv">
+            <div style="border:2px dashed var(--border-color); border-radius:14px; padding:1.2rem; text-align:center; background:var(--secondary-beige); margin-bottom:.75rem; position:relative; cursor:pointer;" id="csv-drop-zone">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.5rem; color:var(--accent-gold); margin-bottom:.4rem; display:block;"></i>
+              <p style="font-size:.8rem; color:var(--text-muted); margin:0 0 .4rem;">Drag &amp; drop CSV or click to browse</p>
+              <p style="font-size:.68rem; color:#b0aaa0; margin:0;">Columns: <code>college_name</code>, <code>college_url</code></p>
+              <input type="file" name="csv_file" accept=".csv" required id="csv-input"
+                     style="position:absolute; inset:0; opacity:0; cursor:pointer;">
+              <p id="csv-filename" style="font-size:.75rem; color:var(--primary-green); font-weight:700; margin-top:.4rem;"></p>
+            </div>
+            <button type="submit" class="sj-btn sj-btn-gold" style="width:100%; justify-content:center;">
+              <i class="fa-solid fa-upload"></i> Upload &amp; Process CSV
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DB DB & HISTORY MODAL ── -->
+<div id="db-history-modal" class="modal-overlay">
+  <div class="modal-content" style="max-width:850px;">
+    <div class="modal-header">
+      <h2 id="db-hist-title">Scrape DB History</h2>
+      <button class="modal-close" onclick="document.getElementById('db-history-modal').style.display='none'">&times;</button>
+    </div>
+    <div class="modal-body" style="padding-top:1.5rem;">
+      <div style="margin-bottom:2rem; background:var(--secondary-beige); padding:1.5rem; border-radius:18px; border:1px solid var(--border-color);">
+        <h3 style="font-size:0.95rem; color:var(--primary-green); margin:0 0 0.75rem 0;"><i class="fa-solid fa-microchip" style="margin-right:0.5rem;"></i>How Engine Scraped This Data</h3>
+        <p style="font-size:0.85rem; margin:0 0 0.4rem 0; font-weight:800; display:flex; align-items:center; gap:0.5rem;"><span id="db-hist-method" style="background:#fef3c7; color:#92400e; padding:0.2rem 0.6rem; border-radius:6px; font-size:0.75rem;"></span></p>
+        <p id="db-hist-rules" style="font-size:0.8rem; color:var(--text-muted); margin:0; line-height:1.5;"></p>
+      </div>
+      
+      <h3 style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.6rem;">Job Database Table</h3>
+      <div style="border:1px solid var(--border-color); border-radius:16px; overflow:hidden;">
+        <table class="queue-table" style="width:100%; margin:0;">
+          <thead>
+            <tr>
+              <th>Job ID</th>
+              <th>Status</th>
+              <th>Input Type</th>
+              <th>College Entry</th>
+              <th>Started</th>
+              <th>Finished</th>
+              <th>Created By</th>
+            </tr>
+          </thead>
+          <tbody id="db-hist-tbody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pop-card-container { display:flex; justify-content:center; gap:1.2rem; flex-wrap:wrap; margin-bottom:2.5rem; }
+  .pop-card { background:#fff; border:1px solid var(--border-color); border-radius:20px; padding:1.5rem 1rem; width:140px; box-shadow:0 10px 25px rgba(0,0,0,0.06); opacity:0; transform:translateY(30px); animation:pop-up 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+  .pop-card:nth-child(1) { animation-delay:0.2s; }
+  .pop-card:nth-child(2) { animation-delay:0.4s; }
+  .pop-card:nth-child(3) { animation-delay:0.6s; }
+  @keyframes pop-up { 100% { opacity:1; transform:translateY(0); } }
+  .pop-card-icon { font-size:2.5rem; margin-bottom:1rem; }
+  .pop-card-title { font-size:0.85rem; font-weight:800; color:var(--primary-green); line-height:1.3; }
+</style>
+
+<!-- ── SCRAPE LOADING OVERLAY ── -->
+<div id="scrape-loading-overlay" class="modal-overlay">
+  <div style="background:#fafaf8; border:1px solid var(--border-color); border-radius:35px; padding:3rem; text-align:center; max-width:650px; width:90%; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);">
+    <div style="font-size:3rem; color:var(--accent-gold); margin-bottom:1rem;"><i class="fa-solid fa-satellite-dish fa-beat-fade"></i></div>
+    <h2 id="loading-college-name" style="font-family:var(--font-serif); font-size:1.6rem; color:var(--primary-green); margin-bottom:0.5rem;">Starting Intelligence Harvester...</h2>
+    
+    <div class="pop-card-container" style="margin-bottom:1.5rem; transform: scale(0.9);">
+       <div class="pop-card">
+         <div class="pop-card-icon" style="color:#22c55e;"><i class="fa-solid fa-users"></i></div>
+         <div class="pop-card-title">Faculty<br>Profiles</div>
+       </div>
+       <div class="pop-card">
+         <div class="pop-card-icon" style="color:#f59e0b;"><i class="fa-solid fa-building"></i></div>
+         <div class="pop-card-title">Academic<br>Depts</div>
+       </div>
+       <div class="pop-card">
+         <div class="pop-card-icon" style="color:#3b82f6;"><i class="fa-solid fa-briefcase"></i></div>
+         <div class="pop-card-title">Placement<br>Contacts</div>
+       </div>
+    </div>
+
+    <!-- Live Progress Feed -->
+    <div style="background:#0f1f17; border-radius:18px; padding:1.25rem; margin-bottom:2rem; text-align:left; border:1px solid #1a3325;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <span style="color:#7effa8; font-size:0.7rem; font-weight:800; letter-spacing:1px; text-transform:uppercase;">Live Scraping Feed</span>
+        <span id="loading-status-badge" style="background:#22c55e; color:#fff; font-size:0.6rem; padding:0.2rem 0.5rem; border-radius:4px; font-weight:800;">ACTIVE</span>
+      </div>
+      <div id="modal-scraping-logs" style="height:120px; overflow-y:auto; font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:#a3b3a9; line-height:1.6;">
+        <div style="color:#7effa8;">> Initializing scraping engine...</div>
+        <div>> Searching for institutional entry points...</div>
+      </div>
+    </div>
+    
+    <button class="sj-btn sj-btn-primary" onclick="closeScrapeLoading()" style="padding:0.7rem 2rem; font-size:0.85rem; border-radius:50px; width:100%; justify-content:center;">Close and Monitor in Background</button>
+  </div>
+</div>
+
+<!-- ── TAB NAVIGATION ── -->
+<div class="sj-nav-tabs" style="display:flex; gap:0.5rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.8rem; flex-wrap:wrap;">
+  <button class="sj-tab-btn active" onclick="switchSjTab('live', this)">
+    <i class="fa-solid fa-wave-square"></i> Live Job Monitor
+  </button>
+  <button class="sj-tab-btn" onclick="switchSjTab('scraped', this)">
+    <i class="fa-solid fa-circle-check"></i> Scraped Colleges <span class="tab-badge scraped-bg">{{ scraped.count }}</span>
+  </button>
+  <button class="sj-tab-btn" onclick="switchSjTab('pending', this)">
+    <i class="fa-solid fa-hourglass-half"></i> Pending Queue <span class="tab-badge pending-bg">{{ unscraped.count }}</span>
+  </button>
+</div>
+
+<div id="tab-pane-live" class="sj-tab-pane">
+
+<!-- ── LIVE MONITOR ── -->
+<div class="monitor-section">
+  <div class="monitor-title">
+    <i class="fa-solid fa-wave-square" style="color:var(--accent-gold);"></i>
+    Live Job Monitor
+    <span id="monitor-badge" style="font-size:.65rem; font-weight:800; padding:.25rem .65rem; border-radius:50px; background:#f3f4f6; color:#6b7280;">{{ job.colleges|length }} tracked</span>
+  </div>
+
+  <div class="college-cards" id="college-cards-container">
+    {% if job.colleges %}
+      {% for c in job.colleges %}
+      <div class="college-card" id="card-{{ c.id }}" onclick="if('{{ c.id }}') viewDBHistory('{{ c.id }}', '{{ c.name|escapejs }}')" style="cursor:pointer;" title="Click for Scrape & Database History">
+        <div class="cc-top {{ c.status }}"></div>
+        <div class="cc-body">
+          <div class="cc-name" title="{{ c.name }}">{{ c.name }}</div>
+          <div class="cc-url">{{ c.url }}</div>
+
+          <div class="cc-status-row">
+            <span class="cc-badge {{ c.status }}">
+              {% if c.status == 'done' %}✓ Done
+              {% elif c.status == 'running' %}⚡ Running
+              {% elif c.status == 'error' %}✗ Error
+              {% else %}⏳ Pending{% endif %}
+            </span>
+            {% if c.score is not None %}
+            <span class="cc-score {% if c.score >= 71 %}high{% elif c.score >= 41 %}med{% else %}low{% endif %}">
+              {{ c.score }}<span style="font-size:.6rem; font-weight:600; color:var(--text-muted);">/100</span>
+            </span>
+            {% else %}
+            <span class="cc-score none">—</span>
+            {% endif %}
+          </div>
+
+          <div class="cc-meta">
+            <div class="cc-meta-item">
+              <div class="cc-meta-val">{{ c.faculty_found }}</div>
+              <div class="cc-meta-lbl">Faculty</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-val">{{ c.depts_found }}</div>
+              <div class="cc-meta-lbl">Depts</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-val">{% if c.placement %}✓{% else %}—{% endif %}</div>
+              <div class="cc-meta-lbl">Placement</div>
+            </div>
+          </div>
+
+          <div class="cc-insight {% if c.status != 'done' %}insight-hidden{% endif %}" id="insight-{{ c.id }}" style="font-size:0.65rem; color:var(--primary-green); background:rgba(212, 175, 55, 0.08); padding:0.6rem; border-radius:10px; border-left:3px solid var(--accent-gold);">
+            <div style="font-weight:800; text-transform:uppercase; font-size:0.55rem; color:var(--accent-gold); margin-bottom:0.2rem;">Harvester Insight</div>
+            <div class="insight-text" style="font-family:var(--font-sans); line-height:1.4;">
+                {% if c.breakdown %}
+                    Using <strong>{{ c.breakdown|get_item:"Engine Selection"|default:"Rule Engine" }}</strong>.
+                {% else %}
+                    Intelligence Engine processed.
+                {% endif %}
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- Card footer removed, clicking the card now opens DB Data modal -->
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="grid-column:1/-1; background:#fff; border:1px solid var(--border-color); border-radius:18px; padding:3rem; text-align:center;">
+        <i class="fa-solid fa-satellite-dish" style="font-size:2.5rem; color:var(--accent-gold); opacity:.4; margin-bottom:1rem; display:block;"></i>
+        <p style="color:var(--text-muted); font-size:.88rem;">No colleges in the monitor. Add colleges above and trigger a scrape.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+</div>
+
+<div id="tab-pane-scraped" class="sj-tab-pane" style="display:none;">
+<!-- ── SCRAPED TABLE ── -->
+<div class="queue-section">
+  <div class="monitor-title">
+    <i class="fa-solid fa-circle-check" style="color:#22c55e;"></i>
+    Scraped Colleges
+    <span style="font-size:.65rem; font-weight:800; padding:.25rem .65rem; border-radius:50px; background:#dcfce7; color:#15803d;">{{ scraped.count }}</span>
+  </div>
+  <div class="queue-card">
+    <table class="queue-table">
+      <thead>
+        <tr>
+          <th>College Name</th>
+          <th>District</th>
+          <th>Category</th>
+          <th>Score</th>
+          <th>Priority</th>
+          <th>Maturity</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inst in scraped %}
+        <tr>
+          <td style="font-weight:700; color:var(--primary-green); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ inst.college_name }}</td>
+          <td style="color:var(--text-muted); font-size:.8rem;">{{ inst.district|default:"—" }}</td>
+          <td>
+            {% if inst.category == 'Engineering' %}
+              <span style="font-size:.65rem; font-weight:800; background:#fff8e1; color:#b8860b; padding:.25rem .65rem; border-radius:50px;">⚙ Engineering</span>
+            {% elif inst.category %}
+              <span style="font-size:.65rem; font-weight:800; background:#e8f5e9; color:#2e7d32; padding:.25rem .65rem; border-radius:50px;">📜 Arts & Sci</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if inst.score is not None %}
+            <span class="score-pill {% if inst.score >= 71 %}high{% elif inst.score >= 41 %}med{% else %}low{% endif %}">
+              {{ inst.score }}/100
+            </span>
+            {% else %}<span class="score-pill none">—</span>{% endif %}
+          </td>
+          <td>
+            {% if inst.priority %}
+            <span class="prio-dot {{ inst.priority }}"></span>{{ inst.priority }}
+            {% else %}—{% endif %}
+          </td>
+          <td style="font-size:.8rem; color:var(--text-muted);">{{ inst.maturity|default:"—" }}</td>
+          <td>
+            <div style="display:flex; gap:.4rem;">
+              <a href="{% url 'institution_detail' inst.institution_id %}"
+                 class="sj-btn sj-btn-primary sj-btn-sm" style="text-decoration:none;">
+                <i class="fa-solid fa-eye"></i> View
+              </a>
+              <button class="sj-btn sj-btn-sm" style="background:#fff3cd; color:#92400e; border:1px solid #fde68a;"
+                      onclick="rescrapeCollege('{{ inst.college_url }}')">
+                <i class="fa-solid fa-arrows-rotate"></i> Re-Scrape
+              </button>
+              <a href="{% url 'delete_institution' inst.institution_id %}"
+                 class="sj-btn sj-btn-sm sj-btn-danger" style="text-decoration:none;"
+                 onclick="return confirmDelete(event, this.href)">
+                <i class="fa-solid fa-trash"></i> Delete
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="7"><i class="fa-solid fa-hourglass" style="margin-right:.5rem;"></i>No colleges scraped yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<div id="tab-pane-pending" class="sj-tab-pane" style="display:none;">
+<!-- ── UNSCRAPED TABLE ── -->
+<div class="queue-section">
+  <div class="monitor-title">
+    <i class="fa-solid fa-hourglass-half" style="color:#f59e0b;"></i>
+    Pending Queue
+    <span style="font-size:.65rem; font-weight:800; padding:.25rem .65rem; border-radius:50px; background:#fef9c3; color:#92400e;">{{ unscraped.count }}</span>
+  </div>
+  <div class="queue-card">
+    <table class="queue-table">
+      <thead>
+        <tr>
+          <th>College Name</th>
+          <th>URL</th>
+          <th>Added</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inst in unscraped %}
+        <tr>
+          <td style="font-weight:700; color:var(--primary-green);">{{ inst.college_name }}</td>
+          <td style="font-size:.78rem; color:var(--text-muted); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ inst.college_url }}</td>
+          <td style="font-size:.78rem; color:var(--text-muted);">{{ inst.created_at|date:"d M Y" }}</td>
+          <td>
+            <div style="display:flex; gap:.4rem;">
+              <button class="sj-btn sj-btn-primary sj-btn-sm" onclick="triggerSingle('{{ inst.institution_id }}')">
+                <i class="fa-solid fa-play"></i> Scrape
+              </button>
+              <a href="{% url 'delete_institution' inst.institution_id %}"
+                 class="sj-btn sj-btn-sm sj-btn-danger" style="text-decoration:none;"
+                 onclick="return confirmDelete(event, this.href)">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row"><td colspan="4"><i class="fa-solid fa-circle-check" style="color:#22c55e; margin-right:.5rem;"></i>All colleges have been scraped!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  // ── Tab Navigation ──
+  function switchSjTab(tabId, btn) {
+    document.querySelectorAll('.sj-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    document.querySelectorAll('.sj-tab-pane').forEach(p => p.style.display = 'none');
+    document.getElementById('tab-pane-' + tabId).style.display = 'block';
+  }
+
+  // ── Scrape Loading UI ──
+  let _currentCollegeId = null;
+
+  function showScrapeLoading(nameText, instId) {
+    _currentCollegeId = instId;
+    document.getElementById('loading-college-name').textContent = nameText ? `Scraping: ${nameText}` : 'Starting Intelligence Harvester...';
+    document.getElementById('modal-scraping-logs').innerHTML = '<div style="color:#7effa8;">> Initializing scraping engine...</div><div>> Searching for institutional entry points...</div>';
+    document.getElementById('loading-status-badge').textContent = 'ACTIVE';
+    document.getElementById('loading-status-badge').style.background = '#22c55e';
+    document.getElementById('scrape-loading-overlay').style.display = 'flex';
+  }
+  function closeScrapeLoading() {
+    document.getElementById('scrape-loading-overlay').style.display = 'none';
+    _currentCollegeId = null;
+  }
+
+  // ── CSV filename preview ──
+  document.getElementById('csv-input').addEventListener('change', function(){
+    const name = this.files[0]?.name || '';
+    document.getElementById('csv-filename').textContent = name ? '📄 ' + name : '';
+  });
+
+
+  // ── View Institution ──
+  function viewInstitution(id) {
+    window.location.href = `/institution/detail/${id}/`;
+  }
+
+  // ── CSRF helper ──
+  function getCsrf() {
+    return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+  }
+
+  // ── Trigger ALL pending ──
+  async function triggerAll() {
+    const confirmed = await aiis_confirm(
+      'This will start the intelligence harvester for all pending colleges. The process runs in the background.',
+      'Launch Harvester',
+      'fa-satellite-dish'
+    );
+    if (!confirmed) return;
+
+    const btn = document.getElementById('trigger-all-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Launching...';
+
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', getCsrf());
+
+    const res = await fetch('{% url "trigger_targeted_scrape" %}', { method:'POST', body:fd });
+    const data = await res.json();
+
+    if (data.status === 'started') {
+      showScrapeLoading(null, null);
+      startPolling();
+    } else if (data.status === 'busy') {
+      await aiis_alert('A scrape is already running. Wait for it to finish.', 'Engine Busy', 'fa-hourglass');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play"></i> Scrape All Pending';
+    } else {
+      await aiis_alert(data.message || 'Unknown error.', 'Error', 'fa-circle-xmark');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play"></i> Scrape All Pending';
+    }
+  }
+
+  // ── Trigger SINGLE ──
+  async function triggerSingle(instId) {
+    const confirmed = await aiis_confirm(
+      'Scrape this college now?',
+      'Single Scrape',
+      'fa-play'
+    );
+    if (!confirmed) return;
+
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', getCsrf());
+    fd.append('institution_id', instId);
+
+    const res  = await fetch('{% url "trigger_targeted_scrape" %}', { method:'POST', body:fd });
+    const data = await res.json();
+
+    if (data.status === 'started') {
+      const row = document.querySelector(`button[onclick="triggerSingle('${instId}')"]`)?.closest('tr');
+      const name = row ? row.cells[0].textContent : null;
+      showScrapeLoading(name, instId);
+      startPolling();
+    } else {
+      await aiis_alert(data.message || 'Could not start.', 'Notice', 'fa-circle-info');
+    }
+  }
+
+  // ── Re-Scrape ──
+  async function rescrapeCollege(url) {
+    const confirmed = await aiis_confirm(
+      'This will clear existing data and re-harvest from scratch. Continue?',
+      'Re-Scrape College',
+      'fa-arrows-rotate'
+    );
+    if (!confirmed) return;
+
+    const fd = new FormData();
+    fd.append('csrfmiddlewaretoken', getCsrf());
+    fd.append('college_url', url);
+
+    const res  = await fetch('{% url "rescrape_college" %}', { method:'POST', body:fd });
+    const data = await res.json();
+
+    if (data.status === 'started') {
+      showScrapeLoading(`Re-Scraping College`, data.inst_id);
+      startPolling();
+    } else {
+      await aiis_alert(data.message || 'Error.', 'Notice', 'fa-circle-info');
+    }
+  }
+
+  // ── Delete confirm ──
+  async function confirmDelete(e, url) {
+    e.preventDefault();
+    const ok = await aiis_confirm('Remove this college from the queue?', 'Delete College', 'fa-trash');
+    if (ok) window.location.href = url;
+  }
+
+  // ── DB History ──
+  async function viewDBHistory(instId, name) {
+    document.getElementById('db-hist-title').textContent = name + ' DB History';
+    document.getElementById('db-hist-method').textContent = "Loading Engine Spec...";
+    document.getElementById('db-hist-rules').textContent = "";
+    document.getElementById('db-hist-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Retrieving rows...</td></tr>';
+    
+    document.getElementById('db-history-modal').style.display='flex';
+    
+    try {
+      const res = await fetch(`/scrape/history/${instId}/`);
+      const data = await res.json();
+      
+      if(data.status === 'success') {
+        document.getElementById('db-hist-method').textContent = data.how_it_scrapes.method || 'Unknown';
+        document.getElementById('db-hist-rules').textContent = data.how_it_scrapes.rules || '';
+        
+        const tbody = document.getElementById('db-hist-tbody');
+        tbody.innerHTML = '';
+        
+        if(!data.jobs || data.jobs.length === 0) {
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No scrape jobs found.</td></tr>';
+            return;
+        }
+
+        data.jobs.forEach(j => {
+          let statusHtml = '';
+          if(j.status === 'completed') statusHtml = '<span class="cc-badge done">✓ Done</span>';
+          else if(j.status === 'failed') statusHtml = '<span class="cc-badge error">✗ Fail</span>';
+          else if(j.status === 'running') statusHtml = '<span class="cc-badge running">⚡ Run</span>';
+          else statusHtml = '<span class="cc-badge pending">⏳ Pend</span>';
+          
+          let dur = '—';
+          if(j.started_at && j.finished_at) {
+              const start = new Date(j.started_at.replace(/-/g, "/"));
+              const end = new Date(j.finished_at.replace(/-/g, "/"));
+              dur = ((end - start) / 1000).toFixed(1) + 's';
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700; color:var(--text-muted);">#${j.job_id}</td>
+            <td>${statusHtml}</td>
+            <td style="font-size:0.75rem; text-transform:uppercase;">${j.input_type || 'single'}</td>
+            <td>
+              <div style="font-weight:700; color:var(--primary-green); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${j.college_name}">${j.college_name || 'N/A'}</div>
+              <div style="font-size:0.65rem; color:var(--text-muted); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${j.college_url}">${j.college_url || '—'}</div>
+            </td>
+            <td style="font-size:0.7rem; color:var(--text-muted);">${j.started_at || '—'}</td>
+            <td style="font-size:0.7rem; color:var(--text-muted);">${j.finished_at || '—'}</td>
+            <td style="font-size:0.75rem; font-weight:700;">${j.created_by || 'System'}</td>
+          `;
+          if (j.status === 'failed' && j.error) {
+              const errTr = document.createElement('tr');
+              errTr.innerHTML = `<td colspan="7" style="padding:0.5rem 1.25rem; font-size:0.75rem; color:#dc2626; background:#fef2f2; font-family:monospace;">Error: ${j.error}</td>`;
+              tbody.appendChild(tr);
+              tbody.appendChild(errTr);
+          } else {
+              tbody.appendChild(tr);
+          }
+        });
+      }
+    } catch (err) {
+      document.getElementById('db-hist-tbody').innerHTML = '<tr><td colspan="7" style="color:red; text-align:center;">Network error trying to fetch history.</td></tr>';
+    }
+  }
+
+  // ── REAL-TIME POLLING ──
+  let _pollInterval = null;
+
+  function startPolling() {
+    if (_pollInterval) return;
+    _pollInterval = setInterval(pollStatus, 3000);
+    pollStatus();
+  }
+
+  function stopPolling() {
+    if (_pollInterval) { clearInterval(_pollInterval); _pollInterval = null; }
+  }
+
+  async function pollStatus() {
+    try {
+      const res  = await fetch('{% url "scrape_status_api" %}');
+      const data = await res.json();
+      updateUI(data);
+      if (!data.running) stopPolling();
+    } catch(e) { /* network hiccup */ }
+  }
+
+  function updateUI(data) {
+    // Engine status badge
+    const badge = document.getElementById('engine-status');
+    if (badge) {
+      badge.className = data.running ? 'status-running' : 'status-idle';
+      badge.textContent = data.running ? '⚡ Running' : '⏸ Idle';
+    }
+    const triggerBtn = document.getElementById('trigger-all-btn');
+    if (triggerBtn) {
+      triggerBtn.disabled = data.running;
+      triggerBtn.style.opacity = data.running ? '.5' : '1';
+      if (!data.running) triggerBtn.innerHTML = '<i class="fa-solid fa-play"></i> Scrape All Pending';
+    }
+
+    // Stat engine
+    const statEng = document.getElementById('stat-engine');
+    if (statEng) statEng.innerHTML = data.running
+      ? '<span style="color:#22c55e;">● Running</span>'
+      : '<span style="color:#6b7280;">● Idle</span>';
+
+    const statSub = document.getElementById('stat-engine-sub');
+    if (statSub && data.started_at) statSub.textContent = 'Started ' + data.started_at;
+
+    // Update college cards
+    if (!data.colleges) return;
+    const container = document.getElementById('college-cards-container');
+
+    data.colleges.forEach(c => {
+      // Update modal logs if this is the college we are watching
+      const modalLogs = document.getElementById('modal-scraping-logs');
+      const isVisible = document.getElementById('scrape-loading-overlay').style.display === 'flex';
+      
+      if (isVisible && modalLogs && (c.id == _currentCollegeId || !_currentCollegeId)) {
+        if (c.logs && c.logs.length > 0) {
+          modalLogs.innerHTML = c.logs.map(log => `<div>> ${log.msg}</div>`).join('');
+          modalLogs.scrollTop = modalLogs.scrollHeight;
+        }
+        if (c.status === 'done') {
+           document.getElementById('loading-status-badge').textContent = 'COMPLETED';
+           document.getElementById('loading-status-badge').style.background = '#16a34a';
+        } else if (c.status === 'error') {
+           document.getElementById('loading-status-badge').textContent = 'FAILED';
+           document.getElementById('loading-status-badge').style.background = '#ef4444';
+        }
+      }
+
+      const card = document.getElementById('card-' + c.id);
+      if (!card) return;
+
+      // Top stripe colour
+      const stripe = card.querySelector('.cc-top');
+      if (stripe) stripe.className = 'cc-top ' + c.status;
+
+      // Badge
+      const bdg = card.querySelector('.cc-badge');
+      if (bdg) {
+        bdg.className = 'cc-badge ' + c.status;
+        const labels = {done:'✓ Done', running:'⚡ Running', error:'✗ Error', pending:'⏳ Pending'};
+        bdg.textContent = labels[c.status] || c.status;
+      }
+
+      // Score
+      const scoreEl = card.querySelector('.cc-score');
+      if (scoreEl) {
+        if (c.score !== null && c.score !== undefined) {
+          const cls = c.score >= 71 ? 'high' : c.score >= 41 ? 'med' : 'low';
+          scoreEl.className = 'cc-score ' + cls;
+          scoreEl.innerHTML = c.score + '<span style="font-size:.6rem;font-weight:600;color:var(--text-muted);">/100</span>';
+        } else {
+          scoreEl.className = 'cc-score none';
+          scoreEl.textContent = '—';
+        }
+      }
+
+      // Meta values
+      const metaVals = card.querySelectorAll('.cc-meta-val');
+      if (metaVals[0]) metaVals[0].textContent = c.faculty_found;
+      if (metaVals[1]) metaVals[1].textContent = c.depts_found;
+      if (metaVals[2]) metaVals[2].textContent = c.placement ? '✓' : '—';
+      
+      // Update Insight
+      const insight = document.getElementById('insight-' + c.id);
+      if (insight) {
+          if (c.status === 'done') {
+              insight.style.display = 'block';
+              const engine = (c.breakdown && c.breakdown['Engine Selection']) ? c.breakdown['Engine Selection'] : 'Intelligence Engine';
+              const txt = insight.querySelector('.insight-text');
+              if (txt) txt.innerHTML = `Using <strong>${engine}</strong>. Processed ${c.faculty_found} faculty profiles and ${c.depts_found} departments.`;
+          } else {
+              insight.style.display = 'none';
+          }
+      }
+
+
+    });
+  }
+
+  // Auto-start polling if already running on page load
+  const isJobRunning = "{{ job.running|yesno:'true,false' }}" === "true";
+  if (isJobRunning) {
+    startPolling();
+  }
+</script>
+{% endblock %}

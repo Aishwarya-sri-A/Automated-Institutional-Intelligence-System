@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AIIS Platform{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'aiis_core/style.css' %}">
+    <style>
+        .message-alert.success { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .message-alert.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+        .message-alert.warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+            50%       { opacity: 0.5; transform: translateY(-50%) scale(1.4); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-box">A</div>
+                <div>
+                    <h2>AIIS</h2>
+                    <span
+                        style="font-size: 0.6rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Intelligence</span>
+                </div>
+            </div>
+
+            <div class="nav-section" style="flex: 1; overflow-y: auto; scrollbar-width: none;">
+                <p class="nav-section-title">Main</p>
+
+                <a href="{% url 'institution_list' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'institution_list' %}active{% endif %}">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Institution</span>
+                </a>
+
+                <a href="{% url 'intelligence_hub' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'intelligence_hub' %}active{% endif %}">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Intelligence Hub</span>
+                </a>
+            </div>
+
+
+
+            {% if user.is_authenticated %}
+            <div class="nav-section">
+                <p class="nav-section-title">Admin</p>
+                {% if user.is_superuser or user.userprofile.role == 'main_admin' %}
+                <a href="{% url 'user_list' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>Users</span>
+                </a>
+                <a href="{% url 'scrape_jobs' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'scrape_jobs' %}active{% endif %}"
+                    style="position:relative;">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <span>Scrape Jobs</span>
+                    <span id="nav-scrape-dot" style="display:none; position:absolute; right:1rem; top:50%; transform:translateY(-50%);
+                          width:8px; height:8px; border-radius:50%; background:#22c55e;
+                          box-shadow:0 0 6px #22c55e; animation:pulse-dot 1s infinite;"></span>
+                </a>
+                {% endif %}
+                <a href="{% url 'settings' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="{% url 'logout' %}" class="nav-link">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+
+            <div class="user-snippet">
+                <div class="user-avatar">
+                    {{ user.username|make_list|first|upper }}
+                </div>
+                <div class="user-info">
+                    <h4>{{ user.username }}</h4>
+                    <p>{{ user.userprofile.get_role_display|default:"Admin" }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% if messages %}
+            <div class="messages-container" style="margin-bottom: 2rem;">
+                {% for message in messages %}
+                <div class="message-alert {{ message.tags }}" 
+                     style="padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 1rem; border: 1px solid;">
+                    <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+                    <span style="font-weight: 600; font-size: 0.9rem;">{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Custom Intelligence Modal (Confirmations & Alerts) -->
+    <div id="aiis-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 10005; align-items: center; justify-content: center; font-family: 'Outfit', sans-serif;">
+        <div class="modal-box" style="background: #1a2e24; color: #fff; width: 420px; border-radius: 24px; border: 1px solid #d4af37; padding: 2.5rem; box-shadow: 0 25px 50px rgba(0,0,0,0.5); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center;">
+            <div id="modal-icon-circle" style="width: 70px; height: 70px; border-radius: 50%; border: 2px solid #d4af37; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: #d4af37; font-size: 1.8rem; background: rgba(212, 175, 55, 0.1);">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3 id="modal-title" style="font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #d4af37; margin-bottom: 0.5rem;">System Message</h3>
+            <p id="modal-message" style="color: rgba(255,255,255,0.7); font-size: 1rem; line-height: 1.5; margin-bottom: 2rem;"></p>
+            
+            <div id="modal-actions" style="display: flex; gap: 1rem; justify-content: center;">
+                <button id="modal-cancel-btn" style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 0.8rem 1.8rem; border-radius: 50px; cursor: pointer; font-weight: 600; transition: 0.2s;">Cancel</button>
+                <button id="modal-confirm-btn" style="background: #d4af37; color: #1a2e24; border: none; padding: 0.8rem 1.8rem; border-radius: 50px; cursor: pointer; font-weight: 800; transition: 0.2s;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- UI Interaction Engine -->
+    <script>
+        // GLOBAL UI ELEMENTS
+        const modalOverlay = document.getElementById('aiis-modal-overlay');
+        const modalBox = modalOverlay ? modalOverlay.querySelector('.modal-box') : null;
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalIcon = document.getElementById('modal-icon-circle') ? document.getElementById('modal-icon-circle').querySelector('i') : null;
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+        const cancelBtn = document.getElementById('modal-cancel-btn');
+
+
+
+        // MODAL INTERFACE
+        async function aiis_alert(message, title = "System Notification", icon = "fa-circle-info") {
+            if(!modalOverlay) return;
+            return new Promise((resolve) => {
+                modalTitle.innerText = title;
+                modalMessage.innerText = message;
+                modalIcon.className = `fa-solid ${icon}`;
+                cancelBtn.style.display = 'none';
+                confirmBtn.innerText = "Understood";
+                modalOverlay.style.display = 'flex';
+                setTimeout(() => modalBox.style.transform = 'scale(1)', 10);
+                confirmBtn.onclick = () => {
+                    closeModal();
+                    resolve(true);
+                };
+            });
+        }
+
+        async function aiis_confirm(message, title = "Action Required", icon = "fa-triangle-exclamation") {
+            if(!modalOverlay) return;
+            return new Promise((resolve) => {
+                modalTitle.innerText = title;
+                modalMessage.innerText = message;
+                modalIcon.className = `fa-solid ${icon}`;
+                cancelBtn.style.display = 'block';
+                confirmBtn.innerText = "Proceed";
+                modalOverlay.style.display = 'flex';
+                setTimeout(() => modalBox.style.transform = 'scale(1)', 10);
+                confirmBtn.onclick = () => { closeModal(); resolve(true); };
+                cancelBtn.onclick = () => { closeModal(); resolve(false); };
+            });
+        }
+
+        function closeModal() {
+            if(!modalBox || !modalOverlay) return;
+            modalBox.style.transform = 'scale(0.9)';
+            setTimeout(() => { modalOverlay.style.display = 'none'; }, 200);
+        }
+
+        function showLoader() { 
+            const l = document.getElementById('global-loader');
+            if(l) l.style.display = 'flex'; 
+        }
+        function hideLoader() { 
+            const l = document.getElementById('global-loader');
+            if(l) l.style.display = 'none'; 
+        }
+        function updateCircle(percent, message) {
+            const circle = document.getElementById('progress-circle');
+            if(circle) circle.style.strokeDashoffset = 283 - (percent / 100 * 283);
+            const text = document.getElementById('progress-percent');
+            if(text) text.innerText = Math.round(percent);
+            const status = document.getElementById('loader-status');
+            if(status) status.innerText = message;
+        }
+    </script>
+    <!-- Global scrape-running indicator (polls every 5s, lights sidebar dot) -->
+    <script>
+        (function globalScrapePoll() {
+            const dot = document.getElementById('nav-scrape-dot');
+            if (!dot) return;
+            function poll() {
+                fetch('/scrape/status/')
+                    .then(r => r.json())
+                    .then(d => { dot.style.display = d.running ? 'block' : 'none'; })
+                    .catch(() => {});
+            }
+            poll();
+            setInterval(poll, 5000);
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

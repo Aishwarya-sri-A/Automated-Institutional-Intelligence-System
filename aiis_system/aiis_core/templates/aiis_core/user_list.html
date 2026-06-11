@@ -1,0 +1,111 @@
+{% extends 'aiis_core/base.html' %}
+
+{% block content %}
+<div class="header">
+    <div class="page-title">
+        <p class="breadcrumbs">Admin › Users</p>
+        <h1>User Management</h1>
+        <p>Manage system access and roles</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'add_user' %}" class="btn-primary">
+            <i class="fa-solid fa-user-plus"></i> Create New User
+        </a>
+    </div>
+</div>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Password</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                            {{ u.username|make_list|first|upper }}
+                        </div>
+                        <div>
+                            <span class="inst-name" style="font-size: 1rem;">{{ u.username }}</span>
+                            {% if u.is_superuser %}
+                            <span
+                                style="font-size: 0.7rem; color: var(--accent-gold); text-transform: uppercase; font-weight: 700;">Superuser</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge"
+                        style="background-color: var(--secondary-beige); color: var(--primary-green); border: 1px solid var(--border-color);">
+                        {{ u.userprofile.get_role_display|default:"System Admin" }}
+                    </span>
+                </td>
+                <td>
+                    {% if u.userprofile.plain_password %}
+                    <div class="password-cell-box" style="position: relative; background: var(--secondary-beige); border-radius: 8px; padding: 0.5rem 2.5rem 0.5rem 1rem; min-width: 140px; display: inline-flex; align-items: center;">
+                        <span id="pw-{{ u.id }}" style="font-family: monospace; letter-spacing: 2px; font-size: 0.9rem; color: var(--primary-green);">••••••••</span>
+                        <button type="button" onclick="togglePassword('{{ u.id }}', '{{ u.userprofile.plain_password }}')"
+                            style="position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                            <i id="eye-{{ u.id }}" class="fa-solid fa-eye-slash" style="font-size: 0.8rem;"></i>
+                        </button>
+                    </div>
+                    {% else %}
+                    <span style="color: #ccc; font-style: italic; font-size: 0.8rem;">Encrypted</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="priority-dot dot-high" style="background-color: #27ae60;"></span>
+                    <span style="font-size: 0.85rem; font-weight: 500;">Active</span>
+                </td>
+                <td style="color: var(--text-muted); font-size: 0.85rem;">{{ u.date_joined|date:"M d, Y" }}</td>
+                <td style="text-align: right;">
+                    {% if u.id != currentUser.id and not u.is_superuser %}
+                    <a href="{% url 'delete_user' u.id %}" class="action-btn"
+                        onclick="triggerDeleteUser(event, this.href)"
+                        style="color: #e74c3c; border-color: #fde8e8;">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword(userId, plain) {
+        const span = document.getElementById('pw-' + userId);
+        const icon = document.getElementById('eye-' + userId);
+
+        if (span.innerText === '••••••••') {
+            span.innerText = plain;
+            span.style.letterSpacing = 'normal';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        } else {
+            span.innerText = '••••••••';
+            span.style.letterSpacing = '2px';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        }
+    }
+
+    async function triggerDeleteUser(e, url) {
+        e.preventDefault();
+        const conf = await aiis_confirm("Permanently revoke access for this user?", "User Deletion", "fa-user-minus");
+        if(conf) window.location.href = url;
+    }
+</script>
+{% endblock %}

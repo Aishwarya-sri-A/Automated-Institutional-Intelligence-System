@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | AIIS Platform</title>
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'aiis_core/style.css' %}">
+</head>
+<body style="background-color: #fff;">
+    <div class="login-container">
+        <!-- Left Side: Hero -->
+        <div class="login-left">
+            <div class="logo-container">
+                <div class="logo-box">A</div>
+                <div class="logo-text">
+                    <h2>AIIS Platform</h2>
+                    <span>v 2.4.1 — Stable</span>
+                </div>
+            </div>
+
+            <div class="hero-text">
+                <p style="text-transform: uppercase; letter-spacing: 3px; font-weight: 600; font-size: 0.75rem; color: var(--accent-gold); margin-bottom: 2rem;">Intelligence System</p>
+                <h1>Know Every <br> <span class="highlight">Institution</span> <br> Deeply.</h1>
+                <p>Automated web crawling, structured data extraction, and digital maturity intelligence — all in one platform.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3>248+</h3>
+                    <p>Institutions</p>
+                </div>
+                <div class="stat-item">
+                    <h3>94%</h3>
+                    <p>Accuracy</p>
+                </div>
+                <div class="stat-item">
+                    <h3>12k</h3>
+                    <p>Contacts</p>
+                </div>
+            </div>
+
+            <div class="footer-meta" style="font-size: 0.75rem; opacity: 0.4;">
+                AIIS &copy; 2025 – Developed for Institutional Intelligence
+            </div>
+        </div>
+
+        <!-- Right Side: Form -->
+        <div class="login-right">
+            <div class="login-form-container">
+                <h4>Welcome back</h4>
+                <h2>Sign in to AIIS</h2>
+                <p class="subtitle">Enter your credentials to access the institutional intelligence dashboard.</p>
+
+                {% if messages %}
+                <div style="padding: 1rem; background-color: #fee2e2; border: 1px solid #fecaca; border-radius: 8px; margin-bottom: 1.5rem; color: #b91c1c; font-size: 0.9rem;">
+                    {% for message in messages %}
+                        {{ message }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Username</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" name="username" placeholder="e.g. main_admin" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Role</label>
+                        <div class="role-selector">
+                            <div class="role-option">
+                                <input type="radio" name="role" id="role-admin" value="main_admin" checked>
+                                <label for="role-admin" class="role-label">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Main Admin</span>
+                                </label>
+                            </div>
+
+                            <div class="role-option">
+                                <input type="radio" name="role" id="role-viewer" value="viewer">
+                                <label for="role-viewer" class="role-label">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>Viewer</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-signin">
+                        Sign In <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="help-text">Restricted access only. <a href="#">Need help?</a></p>
+                
+                <p style="text-align: right; margin-top: 4rem; font-size: 0.75rem; color: #ccc;">AIIS &copy; 2025</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
